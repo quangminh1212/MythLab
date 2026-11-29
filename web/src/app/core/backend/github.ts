@@ -91,6 +91,13 @@ export function tokenFingerprint(token: string): string {
   return fp.toString(16);
 }
 
+/** Finished stories live in `Done_*`, ongoing ones in `Continue_*` (also spelled `Continune_*`). */
+export const DEFAULT_PREFIX = 'Done_,Continue_,Continune_';
+
+/** True when `name` starts with one of the comma-separated prefixes. */
+export const hasPrefix = (name: string, prefixes: string): boolean =>
+  prefixes.split(',').some((p) => !!p.trim() && name.startsWith(p.trim()));
+
 export interface GitHubOptions {
   owner?: string;
   prefix?: string;
@@ -108,7 +115,7 @@ export interface GitHubBackend extends BackendImpl {
   testToken(): Promise<TokenTest>;
 }
 
-export function createGitHubBackend(token: string, { owner = '', prefix = 'Done_', sid = 'gh0' }: GitHubOptions = {}): GitHubBackend {
+export function createGitHubBackend(token: string, { owner = '', prefix = DEFAULT_PREFIX, sid = 'gh0' }: GitHubOptions = {}): GitHubBackend {
   const fp = tokenFingerprint(token);
   const st = { owner, name: `GitHub ${owner || '(tôi)'}/${prefix}*` };
 
@@ -213,7 +220,7 @@ export function createGitHubBackend(token: string, { owner = '', prefix = 'Done_
       const out: RepoInfo[] = [];
       for (const { body } of pages)
         for (const r of body) {
-          if (r.owner.login.toLowerCase() === ownr.toLowerCase() && r.name.startsWith(prefix))
+          if (r.owner.login.toLowerCase() === ownr.toLowerCase() && hasPrefix(r.name, prefix))
             out.push({ repo: r.name, branch: r.default_branch || 'main', pushed_at: r.pushed_at ?? null, private: r.private ?? null });
         }
       out.sort((a, b) => cmp(a.repo.toLowerCase(), b.repo.toLowerCase()));

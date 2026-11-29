@@ -121,6 +121,9 @@ export function initNativeMedia(player: Player): void {
           case 'pause':
             player.pause();
             break;
+          case 'stop':
+            player.stop();
+            break;
           case 'next':
             player.gotoChapter((player.getState().idx ?? 0) + 1);
             break;

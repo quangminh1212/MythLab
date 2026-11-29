@@ -484,3 +484,15 @@ a.ch:focus-visible {
 .onboard-grid .btn {
   width: 100%;
 }
+
+/* card extras: "Mới" badge and the reading progress of a followed story */
+.card .bar {
+  margin-top: 6px;
+}
+
+.card-new {
+  margin-left: 4px;
+  padding: 0 6px;
+  font-size: 11px;
+  vertical-align: middle;
+}

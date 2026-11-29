@@ -33,6 +33,8 @@ export interface Settings {
   nightPreset: string;
   readMode: 'scroll' | 'page';
   tapZones: boolean;
+  /** Scroll mode: reaching the end of a chapter moves on to the next one. */
+  scrollNext: boolean;
   brightness: number;
   /** Follow the device's own screen brightness: the in-page dim layer is off and the slider is disabled. */
   brightnessAuto: boolean;
@@ -94,6 +96,7 @@ export function defaults(): Settings {
     nightPreset: 'default',
     readMode: 'scroll',
     tapZones: true,
+    scrollNext: true,
     brightness: 1,
     brightnessAuto: true,
     padY: 0,

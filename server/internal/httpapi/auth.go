@@ -185,6 +185,8 @@ func (s *Server) preflight(w http.ResponseWriter, r *http.Request, isAPI bool) {
 		methods = "GET, HEAD, PUT, OPTIONS"
 	case authGooglePath, authLogoutPath:
 		methods = "POST, OPTIONS"
+	case authAccountPath:
+		methods = "DELETE, OPTIONS"
 	}
 	h.Set("Access-Control-Allow-Methods", methods)
 	h.Set("Access-Control-Allow-Headers", "X-MythLab-Key, Content-Type, Range, Authorization")

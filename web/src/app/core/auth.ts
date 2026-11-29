@@ -112,6 +112,25 @@ export async function signOut(): Promise<void> {
       /* offline or already revoked: the token is dropped locally anyway */
     }
   }
+  forgetSession();
+}
+
+/**
+ * Deletes the account and its synced data on the server (`DELETE /api/auth/account`), then signs out here. Local data
+ * stays. Rejects AuthError with a Vietnamese message when the server could not delete; the session is kept then so the
+ * user can retry. An already-dead session (401) counts as signed out.
+ */
+export async function deleteAccount(): Promise<void> {
+  if (!signedIn()) return;
+  try {
+    await backend.send('DELETE', '/auth/account', {}, { timeout: 20_000 });
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 401)) throw new AuthError('Không xoá được tài khoản. Kiểm tra mạng rồi thử lại.', 'network');
+  }
+  forgetSession();
+}
+
+function forgetSession(): void {
   setSession(null);
   try {
     window.google?.accounts.id.disableAutoSelect();
@@ -207,4 +226,4 @@ export async function init(): Promise<void> {
   changes.emit();
 }
 
-export const auth = { init, available, signedIn, user, mode, signInWithCredential, signInNative, signOut, refresh, renderButton, loadGsi, onChange, accountId: (): string => accountId(base()) };
+export const auth = { init, available, signedIn, user, mode, signInWithCredential, signInNative, signOut, deleteAccount, refresh, renderButton, loadGsi, onChange, accountId: (): string => accountId(base()) };

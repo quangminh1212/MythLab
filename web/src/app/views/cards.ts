@@ -14,15 +14,16 @@ export function chapterCountText(s: Pick<StorySummary, 'chapter_files' | 'declar
 }
 
 /** A story in a grid or shelf. `source` is the source the list came from (search items carry their own). */
-export function storyCard(s: StorySummary, source: string, o: { showRepo?: boolean } = {}): SafeHtml {
+export function storyCard(s: StorySummary, source: string, o: { showRepo?: boolean; extra?: SafeHtml; fresh?: boolean } = {}): SafeHtml {
   const src = s.source || source;
   const meta = [s.author || '', chapterCountText(s)].filter(Boolean).join(' · ');
   const repo = o.showRepo ? s.repo || s.group || '' : '';
   return html`<a class="card" href="${href.story(src, s.key)}" title="${s.name}">
     ${cover({ ...s, group: s.group ?? s.repo ?? null }, { w: 160 })}
     <span class="card-body">
-      <span class="card-title">${s.name}</span>
+      <span class="card-title">${s.name}${o.fresh ? html` <span class="badge badge-accent card-new">Mới</span>` : ''}</span>
       ${meta ? html`<span class="card-meta">${meta}</span>` : ''} ${repo ? html`<span class="card-meta card-repo">${repoLabel(repo)}</span>` : ''}
+      ${o.extra ?? ''}
     </span>
   </a>`;
 }

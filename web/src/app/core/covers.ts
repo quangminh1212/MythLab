@@ -191,7 +191,10 @@ export function cover(st: CoverStory, o: { w?: number; cls?: string; eager?: boo
     src = null;
   }
   if (typeof src === 'string' && src) {
-    return html`<div class="cover${raw(cls)}">${genCover(st)}<img class="cover-img" src="${src}" alt="" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" /></div>`;
+    // the app (https://localhost) calls its server cross-site: without an Origin/Referer the server refuses the <img>
+    // as a foreign page; third-party poster hosts still get no referrer
+    const referrer = src.includes('/api/cover') ? 'origin' : 'no-referrer';
+    return html`<div class="cover${raw(cls)}">${genCover(st)}<img class="cover-img" src="${src}" alt="" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="${referrer}" /></div>`;
   }
   if (src) {
     const id = 'c' + ++seq;

@@ -14,9 +14,10 @@ import (
 )
 
 const (
-	authGooglePath = "/api/auth/google"
-	authMePath     = "/api/auth/me"
-	authLogoutPath = "/api/auth/logout"
+	authGooglePath  = "/api/auth/google"
+	authMePath      = "/api/auth/me"
+	authLogoutPath  = "/api/auth/logout"
+	authAccountPath = "/api/auth/account"
 
 	maxAuthBody    = 16 << 10
 	loginsPerMin   = 20
@@ -41,7 +42,7 @@ func (s *Server) sessionUser(w http.ResponseWriter, r *http.Request, route strin
 		return nil, true
 	}
 	switch route {
-	case "progress", "library", "auth/me", "auth/logout":
+	case "progress", "library", "auth/me", "auth/logout", "auth/account":
 	default:
 		return nil, true
 	}
@@ -88,6 +89,27 @@ func (s *Server) apiAuth(w http.ResponseWriter, r *http.Request, route string, u
 			return
 		}
 		s.o.Auth.Sessions.Revoke(bearerToken(r))
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(http.StatusNoContent)
+	case "auth/account":
+		if r.Method != http.MethodDelete {
+			w.Header().Set("Allow", "DELETE, OPTIONS")
+			s.writeErr(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "chỉ hỗ trợ DELETE")
+			return
+		}
+		if user == nil {
+			s.writeErr(w, r, http.StatusUnauthorized, "unauthorized", "chưa đăng nhập")
+			return
+		}
+		// data first: if it fails the session stays so the user can retry
+		if s.o.Users != nil {
+			if err := s.o.Users.Delete(user.ID); err != nil {
+				s.o.Logf("[auth] không xoá được dữ liệu tài khoản: %v", err)
+				s.writeErr(w, r, http.StatusInternalServerError, "internal", "không xoá được dữ liệu, thử lại sau")
+				return
+			}
+		}
+		s.o.Auth.Sessions.DeleteUser(user.ID)
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusNoContent)
 	}

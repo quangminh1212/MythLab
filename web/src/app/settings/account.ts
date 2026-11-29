@@ -13,6 +13,7 @@ import { library } from '../core/library';
 import { librarySync } from '../core/library-sync';
 import { progressSync } from '../core/progress-sync';
 import { syncStatus } from '../core/sync-status';
+import { privacyLink } from './help';
 import { confirmDialog, toast } from '../core/ui';
 
 /** One line about syncing for the signed-in view. */
@@ -66,6 +67,13 @@ export function mountAccount(el: HTMLElement): () => void {
             <button type="button" class="btn btn-primary" id="ac-sync-now" ${s.running || busy ? html`disabled` : ''}>${icon('refresh')}<span>Đồng bộ ngay</span></button>
             <button type="button" class="btn btn-danger-ghost" id="ac-out" ${busy ? html`disabled` : ''}>Đăng xuất</button>
           </div>
+          <p class="hint">${privacyLink()}</p>
+          <h4 class="ss-h2">Xoá tài khoản</h4>
+          <p class="hint">Xoá tài khoản và toàn bộ dữ liệu đồng bộ của bạn khỏi máy chủ. Dữ liệu trên máy này được giữ lại.</p>
+          <div class="ss-actions ac-actions">
+            <button type="button" class="btn btn-danger" id="ac-del" ${busy ? html`disabled` : ''}>${icon('trash')}<span>Xoá tài khoản</span></button>
+          </div>
+          <p class="form-status is-error" id="ac-del-err" role="alert" ${error ? '' : html`hidden`}>${error}</p>
         </section>`,
       );
       host = null;
@@ -89,6 +97,7 @@ export function mountAccount(el: HTMLElement): () => void {
           ? html`<div class="ss-actions"><button type="button" class="btn btn-primary" id="ac-in" ${busy ? html`disabled` : ''}>${icon('user')}<span>Đăng nhập bằng Google</span></button></div>`
           : html`<div class="ac-gsi" id="ac-gsi" aria-label="Đăng nhập bằng Google"></div>`}
         <p class="form-status is-error" id="ac-err" role="alert" ${error ? '' : html`hidden`}>${error}</p>
+        <p class="hint ac-consent">Đăng nhập nghĩa là bạn đồng ý với ${privacyLink()}.</p>
         <p class="hint">Chưa đăng nhập vẫn đọc bình thường; tiến độ đọc khi đó chỉ nằm trên máy.</p>
       </section>`,
     );
@@ -133,6 +142,30 @@ export function mountAccount(el: HTMLElement): () => void {
         const s = syncStatus.get();
         toast(s.failing ? { message: 'Chưa đồng bộ được. Sẽ thử lại sau.', kind: 'error' } : { message: 'Đã đồng bộ.', kind: 'ok' });
       });
+    } else if (t.closest('#ac-del')) {
+      void (async () => {
+        const ok = await confirmDialog({
+          title: 'Xoá tài khoản?',
+          message: 'Tài khoản và toàn bộ dữ liệu đồng bộ (lịch sử đọc, truyện theo dõi, đánh dấu) sẽ bị xoá khỏi máy chủ và không khôi phục được. Dữ liệu trên máy này được giữ nguyên. Sau đó bạn sẽ được đăng xuất.',
+          confirmLabel: 'Xoá tài khoản',
+          cancelLabel: 'Giữ lại',
+          danger: true,
+        });
+        if (!ok) return;
+        busy = true;
+        error = '';
+        paint();
+        try {
+          await auth.deleteAccount();
+          busy = false;
+          toast('Đã xoá tài khoản khỏi máy chủ. Dữ liệu trên máy được giữ nguyên.');
+        } catch (e) {
+          busy = false;
+          error = e instanceof AuthError ? e.message : 'Không xoá được tài khoản.';
+        }
+        paint();
+        error = '';
+      })();
     } else if (t.closest('#ac-out')) {
       void (async () => {
         const ok = await confirmDialog({

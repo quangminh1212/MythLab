@@ -173,6 +173,23 @@ func (s *Sessions) Revoke(token string) bool {
 	return true
 }
 
+// DeleteUser ends every session of a user and forgets the profile. It reports
+// how many sessions were dropped.
+func (s *Sessions) DeleteUser(userID string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := 0
+	for h, r := range s.sess {
+		if r.User == userID {
+			delete(s.sess, h)
+			n++
+		}
+	}
+	delete(s.users, userID)
+	s.persist()
+	return n
+}
+
 // Count is the number of live sessions of a user.
 func (s *Sessions) Count(userID string) int {
 	s.mu.Lock()

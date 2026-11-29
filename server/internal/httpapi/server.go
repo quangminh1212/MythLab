@@ -188,6 +188,17 @@ func (s *Server) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 			}
 			return
 		}
+	case http.MethodDelete:
+		if r.URL.Path != authAccountPath {
+			h.Set("Allow", "GET, HEAD, OPTIONS")
+			if isAPI {
+				s.cors(w, r)
+				s.writeErr(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "chỉ hỗ trợ GET/HEAD")
+			} else {
+				http.Error(w, "405 Method Not Allowed", http.StatusMethodNotAllowed)
+			}
+			return
+		}
 	case http.MethodOptions:
 		s.preflight(w, r, isAPI)
 		return

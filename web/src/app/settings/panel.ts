@@ -1,8 +1,8 @@
 /**
  * Settings sheet (stage W3): a modal bottom sheet on phones (the reading text stays visible above it) and a side
  * panel on wide screens. A quick row (text size, theme) sits above a vertical menu of setting groups (Giao diện, Chữ,
- * Bố cục, Giọng đọc, Nguồn dữ liệu, ...). Each row shows a short summary and a chevron; clicking it expands the group's
- * controls right below it (accordion: one open at a time, click again to collapse). Every change is written straight through `core/settings`, so the page behind the
+ * Bố cục, Giọng đọc, Nguồn dữ liệu, ...). Each row shows a short summary and a chevron; the menu starts collapsed; clicking a row
+ * switches the panel to that group's page (click its header again to go back to the list). Every change is written straight through `core/settings`, so the page behind the
  * sheet is the live preview.
  *
  * Exports `settingsPanel: SettingsPanelApi` (core/contracts.ts).
@@ -19,7 +19,6 @@ import { matchPreset, presetValues, TYPO_PRESETS } from './presets';
 import { auth } from '../core/auth';
 import { mountAccount } from './account';
 import { mountApp } from './app';
-import { appUpdate } from '../core/app-update';
 import { mountSource } from './source';
 import { mountVoice } from './voice';
 
@@ -37,9 +36,9 @@ export const TABS: TabDef[] = [
   { id: 'app', label: 'Ứng dụng' },
 ];
 
-/** The tabs to show: "Tài khoản" only when the server offers Google sign-in (or a session exists); "Ứng dụng" only in the Android app. */
+/** The tabs to show: "Tài khoản" only when the server offers Google sign-in (or a session exists). "Ứng dụng" (help, feedback, and updates on Android) is always there. */
 export const visibleTabs = (): TabDef[] =>
-  TABS.filter((t) => (t.id !== 'account' || auth.available() || auth.signedIn()) && (t.id !== 'app' || appUpdate.available()));
+  TABS.filter((t) => t.id !== 'account' || auth.available() || auth.signedIn());
 
 /** Short current-value summary shown on a group's menu row (empty when there is nothing cheap to say). */
 export function groupSummary(id: SettingsTab): string {
@@ -168,6 +167,7 @@ function layoutTab(): SafeHtml {
       ['page', 'Lật trang'],
     ])}
     ${checkRow('tapZones', 'Chạm hai bên màn hình để lật trang')}
+    ${checkRow('scrollNext', 'Cuộn hết chương thì tự qua chương sau', 'Áp dụng ở chế độ cuộn dọc')}
     ${checkRow('shortcuts', 'Phím tắt một phím (M, B, A, Space, ?)', 'Tắt nếu dùng giọng nói hoặc hay bấm nhầm. Phím mũi tên vẫn dùng được.')}`;
 }
 
@@ -404,8 +404,8 @@ function open(tab?: SettingsTab): void {
     if (fam) set('font', fonts.addLocal(fam));
     void paintFonts(root).then(() => markFonts(root));
   });
-  select(root, first, false, false);
-  if (tab || first !== 'theme') requestAnimationFrame(() => root.querySelector<HTMLElement>(`#ss-tab-${first}`) && reveal(root.querySelector<HTMLElement>(`#ss-tab-${first}`) as HTMLElement, root.querySelector<HTMLElement>(`#ss-pane-${first}`)));
+  // The menu starts collapsed; a row opens its page only when asked for (a click or an explicit `tab`).
+  if (tab) select(root, first, false, true);
 }
 
 /** Refreshes the value summaries on the menu rows. */
@@ -424,6 +424,7 @@ function collapse(root: HTMLElement): void {
   for (const b of root.querySelectorAll<HTMLElement>('[data-tab]')) b.setAttribute('aria-expanded', 'false');
   for (const p of root.querySelectorAll<HTMLElement>('.ss-pane')) p.hidden = true;
   root.querySelectorAll('.ss-group').forEach((g) => g.classList.remove('is-open'));
+  root.classList.remove('ss-detail');
 }
 
 /** Expands a group (accordion) and scrolls its row into view. Moves focus to its row only when asked to. */
@@ -434,6 +435,8 @@ function select(root: HTMLElement, id: SettingsTab, focus: boolean, scroll = tru
   const pane = root.querySelector<HTMLElement>(`#ss-pane-${id}`);
   if (pane) pane.hidden = false;
   btn?.closest('.ss-group')?.classList.add('is-open');
+  root.classList.add('ss-detail');
+  root.querySelector('.dialog-body')?.scrollTo?.({ top: 0 });
   if (focus) btn?.focus();
   root.dispatchEvent(new CustomEvent<SettingsTab>('settings-tab', { detail: id }));
   if (scroll && btn) reveal(btn, pane);

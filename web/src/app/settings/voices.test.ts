@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PIPER_VOICE } from '../player/piper';
-import { effectiveEngine, engineChoices, isVi, piperItems, selectVoice, voiceItems, voiceKey, type EngineEnv } from './voices';
+import { effectiveEngine, engineChoices, isVi, piperItems, selectVoice, nativeGender, voiceItems, voiceKey, type EngineEnv } from './voices';
 
 describe('Vietnamese-only device voices', () => {
   const raw = [
@@ -65,5 +65,16 @@ describe('engines of the picker', () => {
     expect(selectVoice('piper', items, 'vi_VN-vais1000-medium')).toEqual({ value: DEFAULT_PIPER_VOICE, store: DEFAULT_PIPER_VOICE });
     expect(selectVoice('piper', items, 'nope')).toEqual({ value: DEFAULT_PIPER_VOICE, store: DEFAULT_PIPER_VOICE });
     expect(selectVoice('piper', items, items[2]?.id as string).store).toBeNull();
+  });
+});
+
+describe('native voice gender', () => {
+  it('infers Nam/Nữ from markers and Google ids only', () => {
+    expect(nativeGender('x', 'Vietnamese Female')).toBe('Nữ');
+    expect(nativeGender('x', 'vi-vn-x-male')).toBe('Nam');
+    expect(nativeGender('vi-vn-x-vif-network')).toBe('Nữ');
+    expect(nativeGender('vi-vn-x-vid-local')).toBe('Nam');
+    expect(nativeGender('vi-vn-x-vic-local')).toBeNull();
+    expect(nativeGender('vi-VN-language', 'Vietnam HoaiMy')).toBeNull();
   });
 });

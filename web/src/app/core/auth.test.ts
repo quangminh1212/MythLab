@@ -67,6 +67,26 @@ describe('auth', () => {
     expect(localStorage.getItem('mythlab.bookmarks')).not.toBeNull();
   });
 
+  it('deleteAccount calls DELETE, signs out and keeps local data', async () => {
+    localStorage.setItem('mythlab.bookmarks', '[{"id":"b"}]');
+    setSession({ token: 'T1', user: login.user, base: 'http://srv', expires: 0 });
+    be.send.mockResolvedValue({});
+    await auth.deleteAccount();
+    expect(be.send).toHaveBeenCalledWith('DELETE', '/auth/account', {}, expect.anything());
+    expect(auth.signedIn()).toBe(false);
+    expect(localStorage.getItem('mythlab.bookmarks')).not.toBeNull();
+  });
+
+  it('deleteAccount keeps the session when the server fails, and treats 401 as done', async () => {
+    setSession({ token: 'T1', user: login.user, base: 'http://srv', expires: 0 });
+    be.send.mockRejectedValue(new ApiError('net', 0, { code: 'network' }));
+    await expect(auth.deleteAccount()).rejects.toBeInstanceOf(AuthError);
+    expect(auth.signedIn()).toBe(true);
+    be.send.mockRejectedValue(new ApiError('x', 401, { code: 'bad_token' }));
+    await auth.deleteAccount();
+    expect(auth.signedIn()).toBe(false);
+  });
+
   it('signOut works offline', async () => {
     setSession({ token: 'T1', user: login.user, base: 'http://srv', expires: 0 });
     be.send.mockRejectedValue(new ApiError('net', 0, { code: 'network' }));

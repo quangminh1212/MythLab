@@ -12,7 +12,7 @@ import { S, set } from '../core/settings';
 import { isNativeIOS } from '../core/native-platform';
 import { confirmDialog, toast } from '../core/ui';
 import { NATIVE_JOIN, NATIVE_PIECE, offsetAtTime, pieces, sentAt, type Chunk, type ChunkSent } from './text';
-import { isVi } from '../settings/voices';
+import { isVi, withGender } from '../settings/voices';
 import { installVoiceOnce } from './autovoice';
 import { downloadBytes, forget as piperForgetClips, megabytes, piperPrefetch, piperSource, piperSupported, piperChoice, PIPER_SIZE_NOTE, lowMemoryNote, tooHeavyHere, PIPER_CHOICES, piperInstalled, piperChoiceLabel } from './piper';
 
@@ -204,7 +204,7 @@ export async function voices(engine: TtsEngine): Promise<VoiceOption[]> {
     if (engine === 'native') {
       const vs = await nativeVoices();
       if (nativeTts() && !vs.some((v) => isVi(v.lang))) warnNoVi();
-      return vs.filter((v) => isVi(v.lang)).map((v) => ({ id: v.voiceURI, name: v.name || v.voiceURI, lang: v.lang })).sort(byName);
+      return vs.filter((v) => isVi(v.lang)).map((v) => ({ id: v.voiceURI, name: withGender(v.voiceURI, v.name || v.voiceURI), lang: v.lang })).sort(byName);
     }
     return [];
   } catch {

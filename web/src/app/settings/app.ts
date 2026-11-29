@@ -5,6 +5,7 @@
 import { appUpdate, fmtMB, type UpdateState } from '../core/app-update';
 import { html, render, type SafeHtml } from '../core/html';
 import { icon } from '../core/icons';
+import { helpSection, onHelpClick } from './help';
 
 function body(s: UpdateState, installed: string): { text: string; err: boolean; actions: SafeHtml; extra: SafeHtml } {
   const check = (primary: boolean): SafeHtml =>
@@ -62,20 +63,21 @@ export function mountApp(el: HTMLElement): () => void {
     const cur = s.kind === 'uptodate' || s.kind === 'available' ? s.current : s.kind === 'error' ? s.current : undefined;
     if (cur?.versionName) installed = cur.versionName;
     const b = body(s, installed);
-    render(
-      el,
-      html`<section class="ss-sec" aria-labelledby="ss-h-app">
+    const update = appUpdate.available()
+      ? html`<section class="ss-sec" aria-labelledby="ss-h-app">
         <h3 class="ss-h" id="ss-h-app">Cập nhật ứng dụng</h3>
         ${installed ? html`<p class="hint">Đang cài: bản ${installed}.</p>` : ''}
         <p class="ss-status ${b.err ? 'is-error' : ''}" role="status" aria-live="polite">${b.text}</p>
         ${b.extra}
         <div class="ss-actions">${b.actions}</div>
         <p class="hint">Bản mới được tải từ máy chủ MythLab và cài đè lên bản hiện tại; truyện đã tải, lịch sử đọc và cài đặt vẫn được giữ.</p>
-      </section>`,
-    );
+      </section>`
+      : html``;
+    render(el, html`${update}${helpSection()}`);
   };
 
   const onClick = (e: Event): void => {
+    if (onHelpClick(e.target as Element)) return;
     const b = (e.target as Element).closest<HTMLElement>('[data-up]');
     if (!b) return;
     const act = b.dataset.up;
@@ -89,7 +91,7 @@ export function mountApp(el: HTMLElement): () => void {
   paint();
   // opening the tab refreshes the answer once, unless a download is in flight
   const k = appUpdate.get().kind;
-  if (k === 'idle' || k === 'uptodate' || k === 'error') void appUpdate.check();
+  if (appUpdate.available() && (k === 'idle' || k === 'uptodate' || k === 'error')) void appUpdate.check();
 
   return () => {
     alive = false;

@@ -340,6 +340,26 @@ func (m *Manager) Library(sub string) *Store {
 	return st
 }
 
+// Delete closes the stores of a user and removes their directory with all synced data.
+func (m *Manager) Delete(sub string) error {
+	k := UserKey(sub)
+	m.mu.Lock()
+	p, l := m.prog[k], m.lib[k]
+	delete(m.prog, k)
+	delete(m.lib, k)
+	m.mu.Unlock()
+	if p != nil {
+		p.Close()
+	}
+	if l != nil {
+		l.Close()
+	}
+	if m.dir == "" {
+		return nil
+	}
+	return os.RemoveAll(filepath.Join(m.dir, k))
+}
+
 // Close flushes every open store.
 func (m *Manager) Close() {
 	m.mu.Lock()

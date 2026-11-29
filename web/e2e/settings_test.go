@@ -212,7 +212,7 @@ func TestSettings(t *testing.T) {
 		ck("dialog role+modal", p.attr(".ss-panel", "role") == "dialog" && p.attr(".ss-panel", "aria-modal") == "true")
 		ck("dialog is labelled", p.attr(".ss-panel", "aria-labelledby") != "")
 		ck("menu rows are disclosure buttons", p.count(`.ss-menu button.ss-group-btn[aria-expanded][aria-controls]`) >= 5 && p.count(`.ss-menu [role="region"]`) >= 5)
-		ck("exactly one group expanded", p.count(`.ss-group-btn[aria-expanded="true"]`) == 1 && p.count(`.ss-pane:not([hidden])`) == 1)
+		ck("menu starts collapsed", p.count(`.ss-group-btn[aria-expanded="true"]`) == 0 && p.count(`.ss-pane:not([hidden])`) == 0)
 		const inPanel = "!!document.activeElement.closest('.ss-panel')"
 		ck("focus moves into the sheet", ev[bool](p, inPanel))
 		escaped := 0
@@ -230,7 +230,7 @@ func TestSettings(t *testing.T) {
 			}
 		}
 		ck("focus trap holds backwards", escaped == 0, escaped)
-		p.focus(`.ss-group-btn[aria-expanded="true"]`)
+		p.focus(`#ss-tab-theme`)
 		cur := ev[string](p, "document.activeElement.dataset.tab || ''")
 		p.key(kb.ArrowDown)
 		nxt := ev[string](p, "document.activeElement.dataset.tab || ''")

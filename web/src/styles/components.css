@@ -986,3 +986,65 @@ html.has-overlay {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- one-time hints (core/hints.ts) */
+
+.hint-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.hint-tip p {
+  flex: 1;
+  margin: 0;
+}
+
+.hint-tip .btn {
+  min-height: var(--tap);
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- help & feedback (settings/help.ts) */
+
+.hp-faq {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.hp-q {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hp-q summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hp-q p {
+  margin: 0;
+  padding: 0 12px 12px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.hp a.link,
+.ac-consent a.link {
+  display: inline-block;
+  padding: 10px 0;
+}

@@ -7,7 +7,7 @@ import { ApiError, type BackendImpl, type CoverRef, type GetOptions, type PingRe
 const norm = (p: string): string => '/' + String(p || '').replace(/^\/+/, '').replace(/^api\//, '');
 
 /** Routes a session token may reach (the server accepts it nowhere else): sync data and the session itself. */
-const BEARER_PATH = /^\/(progress|library|auth\/me|auth\/logout)(?:[/?]|$)/;
+const BEARER_PATH = /^\/(progress|library|auth\/me|auth\/logout|auth\/account)(?:[/?]|$)/;
 
 export const COVER_WIDTHS = [160, 240, 320, 480] as const;
 
@@ -21,7 +21,7 @@ export interface ServerBackend extends BackendImpl {
   /** Google sign-in offered by the server (from the last ping), or null. */
   auth: { google: boolean; clientId: string } | null;
   /** JSON request with a body (PUT/POST) to an API route; resolves the parsed answer, rejects with ApiError. */
-  send<T = unknown>(method: 'PUT' | 'POST', path: string, body: unknown, opts?: SendOptions): Promise<T>;
+  send<T = unknown>(method: 'PUT' | 'POST' | 'DELETE', path: string, body: unknown, opts?: SendOptions): Promise<T>;
 }
 
 /** Combines a caller signal with a timeout; returns the signal and a disposer. */
@@ -207,14 +207,14 @@ export function createServerBackend(baseIn = '', key = ''): ServerBackend {
     }
   }
 
-  async function send<T = unknown>(method: 'PUT' | 'POST', path: string, body: unknown, { timeout = 15_000, signal, keepalive }: SendOptions = {}): Promise<T> {
+  async function send<T = unknown>(method: 'PUT' | 'POST' | 'DELETE', path: string, body: unknown, { timeout = 15_000, signal, keepalive }: SendOptions = {}): Promise<T> {
     const t = withTimeout(timeout, signal);
     const sent = withBearer(path, { 'Content-Type': 'application/json' });
     try {
       const r = await fetch(base + '/api' + norm(path), {
         method,
         headers: sent.headers,
-        body: JSON.stringify(body),
+        body: method === 'DELETE' ? undefined : JSON.stringify(body),
         signal: t.signal,
         keepalive: keepalive || undefined,
         cache: 'no-store',

@@ -37,6 +37,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // installs next to the release app (own data, no signature clash) so it can be inspected with chrome://inspect
+            applicationIdSuffix '.dbg'
+        }
         release {
             minifyEnabled true
             shrinkResources true

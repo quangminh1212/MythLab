@@ -31,7 +31,7 @@ func TestParseConfig(t *testing.T) {
 	abs := filepath.Join(t.TempDir(), "abs")
 	cfg, err := ParseConfig(nil, base, false)
 	if err != nil || len(cfg.Local) != 2 || cfg.Local[0].Path != filepath.Dir(base) || cfg.Local[1].Path != filepath.Join(base, "library") ||
-		len(cfg.GitHub) != 1 || cfg.GitHub[0].Prefix != "Done_" || cfg.GitHub[0].Owner != "" || cfg.DefaultVoice != "vi-VN-HoaiMyNeural" || !cfg.TrustLoopback {
+		len(cfg.GitHub) != 1 || cfg.GitHub[0].Prefix != "Done_,Continue_,Continune_" || cfg.GitHub[0].Owner != "" || cfg.DefaultVoice != "vi-VN-HoaiMyNeural" || !cfg.TrustLoopback {
 		t.Fatalf("defaults: %+v %v", cfg, err)
 	}
 	cfg, _ = ParseConfig(nil, base, true)
@@ -63,7 +63,7 @@ func TestParseConfig(t *testing.T) {
 	}
 	// the merge is shallow: a given key replaces the default one, the others stay
 	cfg, _ = ParseConfig([]byte(`{"github": [{"owner":"a","enabled":false},{"owner":"b"}]}`), base, false)
-	if len(cfg.Local) != 2 || len(cfg.GitHub) != 1 || cfg.GitHub[0].Index != 1 || cfg.GitHub[0].Owner != "b" || cfg.GitHub[0].Prefix != "Done_" {
+	if len(cfg.Local) != 2 || len(cfg.GitHub) != 1 || cfg.GitHub[0].Index != 1 || cfg.GitHub[0].Owner != "b" || cfg.GitHub[0].Prefix != "Done_,Continue_,Continune_" {
 		t.Fatalf("merge: %+v", cfg)
 	}
 	cfg, _ = ParseConfig([]byte(`{"local": [], "github": null}`), base, false)

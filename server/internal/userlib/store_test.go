@@ -3,6 +3,7 @@ package userlib
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -214,5 +215,30 @@ func TestManagerIsolation(t *testing.T) {
 	matches, _ := filepath.Glob(filepath.Join(dir, UserKey("alice"), "*.json"))
 	if len(matches) != 2 {
 		t.Fatalf("files: %v", matches)
+	}
+}
+
+func TestManagerDelete(t *testing.T) {
+	dir := t.TempDir()
+	m := NewManager(dir, nil)
+	m.Library("sub-x").Apply([]Entry{follow("a", time.Now().UnixMilli(), `{"name":"A"}`)})
+	m.Library("sub-y")
+	if err := m.Library("sub-x").Flush(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, UserKey("sub-x"))); err != nil {
+		t.Fatalf("no data dir: %v", err)
+	}
+	if err := m.Delete("sub-x"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, UserKey("sub-x"))); !os.IsNotExist(err) {
+		t.Fatalf("dir still there: %v", err)
+	}
+	if got := m.Library("sub-x").Since(0); len(got) != 0 {
+		t.Fatalf("data came back: %v", got)
+	}
+	if err := m.Delete("never-seen"); err != nil {
+		t.Fatal(err)
 	}
 }

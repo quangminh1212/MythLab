@@ -26,6 +26,7 @@ import { createHighlighter } from '../reader/highlight';
 import { coachSeen, openCoach } from '../reader/coach';
 import { openHelp } from '../reader/help';
 import { reportUrl } from '../reader/report';
+import { shareLink } from '../core/share';
 import { pickSuggestions } from '../reader/suggest';
 import { storyCard } from './cards';
 import { xicon } from '../reader/icons';
@@ -429,6 +430,24 @@ function open(c: Ctx): void {
 
   // ------------------------------------------------------------ scrolling
   let rafScroll = 0;
+  // Scroll mode: once the reader scrolls down to the very end, move to the next chapter after a short pause
+  // (scrolling back up, or leaving the end, cancels it). Needs a real user scroll so opening a short chapter or
+  // arriving with ?end=1 never skips ahead.
+  let nextTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelNext = (): void => {
+    if (nextTimer) clearTimeout(nextTimer);
+    nextTimer = null;
+  };
+  function maybeAutoNext(dy: number): void {
+    const atEnd = frac >= 0.995;
+    if (!atEnd || dy <= 0 || !S.scrollNext || paged() || idx + 1 >= total || performance.now() - userAt > 2500) return cancelNext();
+    if (nextTimer) return;
+    toast('Hết chương, đang chuyển sang chương sau…');
+    nextTimer = later(() => {
+      nextTimer = null;
+      if (frac >= 0.995 && !paged() && !ac.signal.aborted) go(idx + 1);
+    }, 1200);
+  }
   function onScroll(): void {
     if (paged() || !ready) return;
     if (rafScroll) return;
@@ -442,6 +461,8 @@ function open(c: Ctx): void {
       markSync();
       const dy = window.scrollY - lastY;
       lastY = window.scrollY;
+      if (dy < 0 || frac < 0.995) cancelNext();
+      else maybeAutoNext(dy);
       if (performance.now() > ignoreScrollUntil) {
         if (dy > 6) hideChrome();
         else if (dy < -6) showChrome();
@@ -560,6 +581,7 @@ function open(c: Ctx): void {
       ['top', 'Về đầu chương', icon('up')],
       ['bottom', 'Tới cuối chương', icon('down')],
       ...(paged() ? [] : ([['auto', auto.running ? 'Dừng tự cuộn' : 'Tự cuộn', xicon('autoScroll')]] as [string, string, SafeHtml][])),
+      ['share', 'Chia sẻ', icon('share')],
       ['reload', 'Tải lại nội dung', icon('refresh')],
       ['report', 'Báo lỗi chương', xicon('help')],
       ['settings', 'Cài đặt đọc', icon('settings')],
@@ -630,6 +652,8 @@ function open(c: Ctx): void {
         return reload();
       case 'report':
         return report();
+      case 'share':
+        return void shareLink({ title: st.name, text: `${st.name} - ${label}`, url: location.href });
       case 'more':
         return moreSheet();
       case 'menu':

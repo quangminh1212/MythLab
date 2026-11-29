@@ -129,6 +129,7 @@ async function boot(): Promise<void> {
   idle(() => {
     void announceUpdate();
     watchUpdates();
+    void import('./core/prune').then((m) => m.pruneDead(), () => {});
     // the selected on-device voice downloads by itself (one voice, skipped when the connection saves data)
     void import('./player/autovoice').then(
       async (m) => {

@@ -3,20 +3,24 @@ import type { Follow, Route, StorySummary, ViewContext } from '../core/contracts
 import { hydrateCovers } from '../core/covers';
 import { data } from '../core/data';
 import { on } from '../core/events';
+import { markHintSeen, showHint } from '../core/hints';
 import { fmtNum, sKey } from '../core/format';
-import { html, render } from '../core/html';
+import { html, render, type SafeHtml } from '../core/html';
 import { FOLLOW_SORTS, isFollowSort, library, type FollowSort } from '../core/library';
 import { progress } from '../core/progress';
 import { store } from '../core/store';
 import { stateView } from '../core/ui';
 import { setCrumbs } from '../shell';
 import { pageHead, storyCard } from './cards';
+import { followInfo } from './story-extras';
 
 export const FOLLOW_SORT_KEY = 'mythlab.followSort';
 
 let root: HTMLElement | null = null;
 let off: (() => void)[] = [];
 let updated = new Map<string, string>();
+/** Current chapter count by story, from the cached source lists. */
+let counts = new Map<string, number>();
 let ctlSignal: AbortSignal | null = null;
 
 const currentSort = (): FollowSort => {
@@ -25,6 +29,15 @@ const currentSort = (): FollowSort => {
 };
 
 const asSummary = (f: Follow): StorySummary => ({ ...f, synopsis: '', genres: [], tags: [], status: null, declared_chapters: null, link: null }) as unknown as StorySummary;
+
+function followCard(f: Follow): SafeHtml {
+  const info = followInfo(progress.get(f.source, f.key), counts.get(sKey(f.source, f.key)) ?? 0);
+  const extra = info
+    ? html`<span class="card-meta">Chương ${fmtNum(info.n)}${info.total ? ` / ${fmtNum(info.total)}` : ''}</span>
+        <progress class="bar" max="100" value="${info.pct}" aria-label="Đã đọc ${info.pct}%"></progress>`
+    : undefined;
+  return storyCard(asSummary(f), f.source, { extra, fresh: !!info?.fresh });
+}
 
 function draw(): void {
   const el = root;
@@ -47,13 +60,16 @@ function draw(): void {
           : undefined,
       )}
       ${list.length
-        ? html`<div class="grid">${sorted.map((f) => storyCard(asSummary(f), f.source))}</div>`
+        ? html`<div class="grid">${sorted.map((f) => followCard(f))}</div>`
         : stateView({ icon: 'heart', title: 'Tủ truyện còn trống', message: 'Bấm “Theo dõi” ở trang truyện để thêm truyện vào đây.', home: true })}
     </div>`,
   );
   hydrateCovers(el);
+  const head = el.querySelector('.page-head');
+  if (head && list.length > 1) showHint(head, 'follows-sort', 'Dùng ô “Sắp xếp” để xem truyện theo chương mới, đọc gần đây hoặc theo tên.', ctlSignal ?? undefined);
   el.querySelector<HTMLSelectElement>('#follow-sort')?.addEventListener('change', (e) => {
     const v = (e.target as HTMLSelectElement).value;
+    markHintSeen('follows-sort');
     if (isFollowSort(v)) store.set(FOLLOW_SORT_KEY, v);
     draw();
     el.querySelector<HTMLSelectElement>('#follow-sort')?.focus();
@@ -67,6 +83,11 @@ async function loadUpdated(signal: AbortSignal): Promise<void> {
   for (const s of sources) {
     try {
       for (const st of await data.stories(s, null, { signal })) {
+        const c = st.chapter_files ?? st.declared_chapters ?? 0;
+        if (c > 0) {
+          counts.set(sKey(s, st.key), c);
+          got = true;
+        }
         if (st.updated) {
           updated.set(sKey(s, st.key), st.updated);
           got = true;
@@ -76,12 +97,13 @@ async function loadUpdated(signal: AbortSignal): Promise<void> {
       /* the sort falls back to the follow time */
     }
   }
-  if (got && !signal.aborted && root && currentSort() === 'updated') draw();
+  if (got && !signal.aborted && root) draw();
 }
 
 export function mount(el: HTMLElement, _r: Route, ctx: ViewContext): void {
   root = el;
   updated = new Map();
+  counts = new Map();
   ctlSignal = ctx.signal;
   ctx.setTitle('Tủ truyện');
   setCrumbs([{ label: 'Tủ truyện' }]);

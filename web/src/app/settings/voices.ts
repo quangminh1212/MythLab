@@ -64,11 +64,32 @@ export const cleanVoiceName = (name: string): string =>
     .replace(/\s+Online\s*\(Natural\)/i, '')
     .trim();
 
+/**
+ * Gender of a device voice, when its name/id says so (else null: no label). Rules, first match wins:
+ *  - words "female"/"woman"/"nữ" → Nữ; "male"/"man"/"nam" → Nam (whole words, so "Hoaimy" or "Vietnam" never match);
+ *  - Google TTS ids "vi-vn-x-<code>[-network|-local]": vif, gft → Nữ; vid → Nam (observed variants; "vic" and
+ *    unknown codes are left unlabelled because the engine does not publish their gender).
+ */
+export function nativeGender(id: string, name?: string): 'Nam' | 'Nữ' | null {
+  const t = `${name || ''} ${id || ''}`.toLowerCase().replace(/[_\-.()]+/g, ' ');
+  if (/(^|\s)(female|woman|nữ)(\s|$)/.test(t)) return 'Nữ';
+  if (/(^|\s)(male|man|nam)(\s|$)/.test(t)) return 'Nam';
+  const g = /(^|\s)vi vn x (vif|gft|vid)(\s|$)/.exec(t);
+  if (g) return g[2] === 'vid' ? 'Nam' : 'Nữ';
+  return null;
+}
+
+/** "Nữ · {name}" / "Nam · {name}", the name alone when the gender is unknown (same prefix as the Piper labels). */
+export const withGender = (id: string, name: string): string => {
+  const g = nativeGender(id, name);
+  return g ? `${g} · ${name}` : name;
+};
+
 /** Device voices as "{name} ({lang})": the Vietnamese ones only, sorted by name. */
 export function voiceItems(raw: { id: string; name?: string; lang?: string }[]): VoiceItem[] {
   return raw
     .filter((v) => isVi(v.lang))
-    .map((v) => ({ id: v.id, label: `${cleanVoiceName(v.name || v.id)}${v.lang ? ` (${v.lang})` : ''}` }))
+    .map((v) => ({ id: v.id, label: `${withGender(v.id, cleanVoiceName(v.name || v.id))}${v.lang ? ` (${v.lang})` : ''}` }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 

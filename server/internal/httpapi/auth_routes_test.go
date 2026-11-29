@@ -281,12 +281,13 @@ func TestAuthCORS(t *testing.T) {
 	f := newFixture(t, withAuth())
 	o := header("Origin", "capacitor://localhost")
 	for path, methods := range map[string]string{
-		"/api/auth/google": "POST, OPTIONS",
-		"/api/auth/logout": "POST, OPTIONS",
-		"/api/auth/me":     "GET, HEAD, OPTIONS",
-		"/api/library":     "GET, HEAD, PUT, OPTIONS",
-		"/api/progress":    "GET, HEAD, PUT, OPTIONS",
-		"/api/story":       "GET, HEAD, OPTIONS",
+		"/api/auth/google":  "POST, OPTIONS",
+		"/api/auth/logout":  "POST, OPTIONS",
+		"/api/auth/account": "DELETE, OPTIONS",
+		"/api/auth/me":      "GET, HEAD, OPTIONS",
+		"/api/library":      "GET, HEAD, PUT, OPTIONS",
+		"/api/progress":     "GET, HEAD, PUT, OPTIONS",
+		"/api/story":        "GET, HEAD, OPTIONS",
 	} {
 		p := f.do(path, method("OPTIONS"), o, header("Access-Control-Request-Method", "POST"))
 		if p.Code != 204 || p.Header().Get("Access-Control-Allow-Methods") != methods {
@@ -327,4 +328,39 @@ func with(muts ...func(*Options)) func(*Options) {
 			m(o)
 		}
 	}
+}
+
+func TestDeleteAccount(t *testing.T) {
+	f := newFixture(t, withAuth())
+	tokA := f.login(t, "del-a")
+	tokA2 := f.login(t, "del-a")
+	tokB := f.login(t, "del-b")
+	now := time.Now().UnixMilli()
+	put := fmt.Sprintf(`{"entries":[{"kind":"follow","id":"s|1","ts":%d,"data":{"name":"X"}}]}`, now)
+	wantStatus(t, f.put("/api/library", put, bearer(tokA)), 200)
+	wantStatus(t, f.put("/api/library", put, bearer(tokB)), 200)
+
+	del := func(opts ...reqOpt) *httptest.ResponseRecorder {
+		return f.do("/api/auth/account", append([]reqOpt{method("DELETE")}, opts...)...)
+	}
+	wantError(t, del(), 401, "unauthorized")
+	wantError(t, del(bearer("x"+tokA)), 401, "bad_token")
+	wantStatus(t, f.do("/api/auth/account", bearer(tokA)), 405)
+	wantStatus(t, f.post("/api/auth/account", ``, bearer(tokA)), 405)
+
+	wantStatus(t, del(bearer(tokA)), 204)
+	// every session of that account is gone, the other account is untouched
+	wantError(t, f.do("/api/auth/me", bearer(tokA)), 401, "bad_token")
+	wantError(t, f.do("/api/auth/me", bearer(tokA2)), 401, "bad_token")
+	wantStatus(t, f.do("/api/auth/me", bearer(tokB)), 200)
+	if n := len(decode(t, f.do("/api/library", bearer(tokB)))["entries"].([]any)); n != 1 {
+		t.Fatalf("other account lost data: %d", n)
+	}
+	// signing in again starts with an empty library
+	tokA3 := f.login(t, "del-a")
+	if n := len(decode(t, f.do("/api/library", bearer(tokA3)))["entries"].([]any)); n != 0 {
+		t.Fatalf("deleted data came back: %d", n)
+	}
+	// DELETE is refused everywhere else
+	wantStatus(t, f.do("/api/library", method("DELETE"), bearer(tokB)), 405)
 }

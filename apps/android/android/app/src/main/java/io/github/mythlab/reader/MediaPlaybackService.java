@@ -34,6 +34,8 @@ public class MediaPlaybackService extends Service {
     static final String ACT_PAUSE = "io.github.mythlab.reader.MEDIA_PAUSE";
     static final String ACT_NEXT = "io.github.mythlab.reader.MEDIA_NEXT";
     static final String ACT_PREV = "io.github.mythlab.reader.MEDIA_PREV";
+    /** Stop button of the notification (user asked to stop; ACT_STOP is the JS-initiated teardown). */
+    static final String ACT_QUIT = "io.github.mythlab.reader.MEDIA_QUIT";
     private static final String CHANNEL = "mythlab_playback";
     private static final int NOTIF_ID = 4711;
 
@@ -81,6 +83,7 @@ public class MediaPlaybackService extends Service {
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { MediaPlaybackPlugin.emit("play"); }
             @Override public void onPause() { MediaPlaybackPlugin.emit("pause"); }
+            @Override public void onStop() { quit(); }
             @Override public void onSkipToNext() { MediaPlaybackPlugin.emit("next"); }
             @Override public void onSkipToPrevious() { MediaPlaybackPlugin.emit("previous"); }
             @Override public void onFastForward() { MediaPlaybackPlugin.emit("forward"); }
@@ -110,6 +113,9 @@ public class MediaPlaybackService extends Service {
             case ACT_STOP:
                 shutdown(startId);
                 return START_NOT_STICKY;
+            case ACT_QUIT:
+                quit();
+                return START_NOT_STICKY;
             case ACT_PLAY: MediaPlaybackPlugin.emit("play"); return START_NOT_STICKY;
             case ACT_PAUSE: MediaPlaybackPlugin.emit("pause"); return START_NOT_STICKY;
             case ACT_NEXT: MediaPlaybackPlugin.emit("next"); return START_NOT_STICKY;
@@ -134,7 +140,7 @@ public class MediaPlaybackService extends Service {
         session.setMetadata(mb.build());
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                 | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
-                | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND;
+                | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND | PlaybackState.ACTION_STOP;
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(actions)
                 .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
@@ -181,6 +187,7 @@ public class MediaPlaybackService extends Service {
         if (playing) b.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Tạm dừng", action(ACT_PAUSE, 2)).build());
         else b.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_play, "Phát", action(ACT_PLAY, 3)).build());
         b.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, "Sau", action(ACT_NEXT, 4)).build());
+        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "Dừng", action(ACT_QUIT, 5)).build());
         b.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         return b.build();
     }
@@ -221,6 +228,12 @@ public class MediaPlaybackService extends Service {
         } catch (RuntimeException ignored) {
             // no Wi-Fi lock
         }
+    }
+
+    /** The user asked to stop (notification button, headset / media-key stop): tell JS, then dismiss the notification. */
+    private void quit() {
+        MediaPlaybackPlugin.emit("stop");
+        shutdown(0);
     }
 
     private void shutdown(int startId) {

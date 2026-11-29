@@ -54,7 +54,7 @@ type Paths struct {
 
 const defaultConfigJSON = `{
   "local": [{"name": "MythLab", "path": ".."}, {"name": "Thư viện (library/)", "path": "library"}],
-  "github": [{"owner": "", "prefix": "Done_"}],
+  "github": [{"owner": "", "prefix": "Done_,Continue_,Continune_"}],
   "tts": {"default_voice": "vi-VN-HoaiMyNeural"}
 }`
 
@@ -249,7 +249,7 @@ func ParseConfig(data []byte, base string, firstRun bool) (Config, error) {
 				continue
 			}
 		}
-		prefix := "Done_"
+		prefix := "Done_,Continue_,Continune_"
 		if _, ok := m["prefix"]; ok {
 			prefix = asString(m["prefix"])
 		}

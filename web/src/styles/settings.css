@@ -1425,3 +1425,12 @@ html.is-offline .st-offline {
   padding: 2px;
   cursor: pointer;
 }
+
+/* Menu / detail: rows are a plain list; opening one shows only that group's page, its row acting as a back header. */
+.ss-panel.ss-detail .ss-top,
+.ss-panel.ss-detail .ss-group:not(.is-open) {
+  display: none;
+}
+.ss-panel.ss-detail .ss-group.is-open .ss-g-sum {
+  display: none;
+}

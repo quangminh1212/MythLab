@@ -6,6 +6,7 @@ import { backend } from '../core/backend/index';
 import type { Route, Source, ViewContext } from '../core/contracts';
 import { hydrateCovers } from '../core/covers';
 import { data, isAbort } from '../core/data';
+import { showHint } from '../core/hints';
 import { on } from '../core/events';
 import { fmtNum, repoLabel } from '../core/format';
 import { html, render, type SafeHtml } from '../core/html';
@@ -17,6 +18,7 @@ import { progress } from '../core/progress';
 import { showError, skeleton } from '../core/ui';
 import { openSettings, setCrumbs } from '../shell';
 import { continueCard, repoTile, sectionHead, storyCard } from './cards';
+import { newestFirst } from './story-extras';
 
 const SHELF = 12;
 let off: (() => void)[] = [];
@@ -98,7 +100,11 @@ function sourceSection(s: Source, i: number): SafeHtml {
           : html`<p class="muted">Nguồn này chưa có kho truyện nào.</p>`}
       </section>`;
   }
-  return html`<section class="section" aria-labelledby="${id}">
+  return html`<section class="section" aria-labelledby="${id}-upd" data-updated-section>
+      ${sectionHead({ id: `${id}-upd`, title: 'Mới cập nhật', more: { href: href.lib(s.id, null, { sort: 'updated' }), aria: `Xem truyện mới cập nhật của ${s.name}` } })}
+      <div class="shelf" data-shelf="${s.id}" data-sort="updated">${skeleton.cards(6, 'shelf-sk')}</div>
+    </section>
+    <section class="section" aria-labelledby="${id}">
     ${sectionHead({ id, title: s.name, more: { href: href.lib(s.id), aria: `Xem tất cả truyện của ${s.name}` } })}
     <div class="shelf" data-shelf="${s.id}">${skeleton.cards(6, 'shelf-sk')}</div>
   </section>`;
@@ -114,7 +120,13 @@ async function fillShelf(box: HTMLElement, signal: AbortSignal): Promise<void> {
       render(box, html`<p class="muted shelf-note">Chưa có truyện nào.</p>`);
       return;
     }
-    render(box, html`${list.slice(0, SHELF).map((s) => storyCard(s, source))}`);
+    const shown = box.dataset.sort === 'updated' ? newestFirst(list, SHELF) : list.slice(0, SHELF);
+    if (!shown.length) {
+      // "Mới cập nhật" needs update dates: hide the row when the source has none
+      box.closest('section')?.remove();
+      return;
+    }
+    render(box, html`${shown.map((s) => storyCard(s, source))}`);
     hydrateCovers(box);
   } catch (e) {
     if (isAbort(e) || signal.aborted) return;
@@ -184,6 +196,8 @@ export async function mount(el: HTMLElement, _route: Route, ctx: ViewContext): P
           : ''}`,
       );
       for (const shelf of Array.from(box.querySelectorAll<HTMLElement>('[data-shelf]'))) void fillShelf(shelf, ctx.signal);
+      const more = box.querySelector('.section-head');
+      if (more?.querySelector('.more-link')) showHint(more, 'home-browse', 'Bấm “Xem tất cả” để mở danh sách đầy đủ, nơi có ô tìm kiếm, lọc theo thể loại và sắp xếp.', ctx.signal);
     } catch (e) {
       if (isAbort(e) || ctx.signal.aborted) return;
       showError(box, e, () => {

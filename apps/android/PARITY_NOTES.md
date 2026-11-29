@@ -42,3 +42,8 @@ Not changed on purpose: no audio-focus request in the service. The WebView (Pipe
 6. Incoming call during playback: native and Piper both stop/pause; after the call tap play and it resumes at the same sentence. Open YouTube while playing: playback pauses (focus) and does not talk over it.
 7. Swipe the app away from recents: notification disappears and speech stops.
 8. Mobile web (Chrome Android, installed PWA or tab): start listening with Piper, lock the screen: audio continues and the media notification controls work.
+
+## Stop action and device-voice gender
+- Notification has a "Dừng" button next to prev/play/next; MediaSession ACTION_STOP/onStop (also the headset/media-key stop) emit `stop` to JS (native-media.ts -> player.stop()) and dismiss the foreground notification (MediaPlaybackService.ACT_QUIT).
+- Device voices get a "Nam · "/"Nữ · " prefix when inferable (settings/voices.ts nativeGender): whole words female/woman/nữ, male/man/nam; Google ids vi-vn-x-vif and -gft = Nữ, -vid = Nam; others (e.g. -vic) unlabelled.
+- Keep-screen-on in scroll mode: not done (keepawake.ts is tied to speaking + the global setting; needs reader.ts changes).

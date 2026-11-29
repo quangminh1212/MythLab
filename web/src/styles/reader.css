@@ -531,6 +531,21 @@ html[data-readmode="page"] body.view-read {
   min-width: 0;
 }
 
+.rd-dr-order {
+  flex: none;
+  min-height: 44px;
+  gap: 6px;
+}
+
+.rd-dr-nomatch {
+  margin: 0;
+  padding: 12px 16px;
+}
+
+.rd-dr-nomatch[hidden] {
+  display: none;
+}
+
 .rd-dr-scroll {
   flex: 1;
   min-height: 0;

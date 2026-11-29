@@ -1,0 +1,973 @@
+[
+ {
+  "id": "vi_VN-altotram-medium",
+  "name": "Alto Trầm",
+  "kind": "piper",
+  "status": "include-flagged",
+  "statusReason": "Clean provenance (synthetic) and clear gender; only risk is unstated weights licence and the Lessac lineage warning (the official vais1000 already shipped has similar ancestry).",
+  "repo": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-altotram-medium/",
+  "modelUrl": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-altotram-medium/vi_VN-altotram-medium.onnx",
+  "configUrl": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-altotram-medium/vi_VN-altotram-medium.onnx.json",
+  "bytes": 63516182,
+  "sha256": "2832e9e64e427c36bf02665e8bbba7a41851ae34aa9de50c078ddb0a75d4cd0d",
+  "configBytes": 5033,
+  "configSha256": "9e2439fb19b654d5e6288eeb872506f5ad3fbed3ee25d3ac9117b1ed449cf46d",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Alto Trầm (miền Bắc)",
+    "gender": "nu",
+    "medianF0Hz": 191.7
+   }
+  ],
+  "license": "HF tag 'other', no licence text. Synthetic voices (training audio from VoxCPM2, Apache-2.0). Lineage vais1000 (CC BY 4.0) <- en_US-lessac (author warns Blizzard 2013 data is research-only).",
+  "credit": "Alto Trầm: vnhellboy/vietnamese-piper-voices, giọng tổng hợp (VoxCPM2, Apache-2.0); mô hình Piper; giấy phép trọng số chưa nêu rõ.",
+  "note": "Synthetic narrator voice, not a real person. Gender from author README, consistent with measured F0.",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "vi_VN-diemdam-medium",
+  "name": "Điềm Đạm",
+  "kind": "piper",
+  "status": "include-flagged",
+  "statusReason": "Clean provenance (synthetic) and clear gender; only risk is unstated weights licence and the Lessac lineage warning (the official vais1000 already shipped has similar ancestry).",
+  "repo": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-diemdam-medium/",
+  "modelUrl": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-diemdam-medium/vi_VN-diemdam-medium.onnx",
+  "configUrl": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-diemdam-medium/vi_VN-diemdam-medium.onnx.json",
+  "bytes": 63516182,
+  "sha256": "821096ee1f6d424fd9d1a0ff83fd851637e5ff880e8aaf3c5b53be87269a6e26",
+  "configBytes": 5033,
+  "configSha256": "9e2439fb19b654d5e6288eeb872506f5ad3fbed3ee25d3ac9117b1ed449cf46d",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Điềm Đạm (miền Bắc)",
+    "gender": "nam",
+    "medianF0Hz": 142.3
+   }
+  ],
+  "license": "HF tag 'other', no licence text. Synthetic voices (training audio from VoxCPM2, Apache-2.0). Lineage vais1000 (CC BY 4.0) <- en_US-lessac (author warns Blizzard 2013 data is research-only).",
+  "credit": "Điềm Đạm: vnhellboy/vietnamese-piper-voices, giọng tổng hợp (VoxCPM2, Apache-2.0); mô hình Piper; giấy phép trọng số chưa nêu rõ.",
+  "note": "Synthetic narrator voice, not a real person. Gender from author README, consistent with measured F0.",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "vi_VN-tramvang-medium",
+  "name": "Trầm Vang",
+  "kind": "piper",
+  "status": "include-flagged",
+  "statusReason": "Clean provenance (synthetic) and clear gender; only risk is unstated weights licence and the Lessac lineage warning (the official vais1000 already shipped has similar ancestry).",
+  "repo": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-tramvang-medium/",
+  "modelUrl": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-tramvang-medium/vi_VN-tramvang-medium.onnx",
+  "configUrl": "https://huggingface.co/vnhellboy/vietnamese-piper-voices/resolve/df2a53e0b5c8039d17e642cc8d80fa03d59374b7/vits-piper-vi_VN-tramvang-medium/vi_VN-tramvang-medium.onnx.json",
+  "bytes": 63516182,
+  "sha256": "5e07e420b3f410a72a457ff9472131edf9aa489de3596237f3aced9c4859661a",
+  "configBytes": 5033,
+  "configSha256": "9e2439fb19b654d5e6288eeb872506f5ad3fbed3ee25d3ac9117b1ed449cf46d",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Trầm Vang (miền Bắc)",
+    "gender": "nam",
+    "medianF0Hz": 113.7
+   }
+  ],
+  "license": "HF tag 'other', no licence text. Synthetic voices (training audio from VoxCPM2, Apache-2.0). Lineage vais1000 (CC BY 4.0) <- en_US-lessac (author warns Blizzard 2013 data is research-only).",
+  "credit": "Trầm Vang: vnhellboy/vietnamese-piper-voices, giọng tổng hợp (VoxCPM2, Apache-2.0); mô hình Piper; giấy phép trọng số chưa nêu rõ.",
+  "note": "Synthetic narrator voice, not a real person. Gender from author README, consistent with measured F0.",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "vi_VN-vais1000-medium-int8",
+  "name": "Vais1000 nhẹ",
+  "kind": "piper",
+  "status": "include",
+  "statusReason": "3.4x smaller download of an already shipped CC BY voice; needs a small worker/config tweak and a wasm speed check.",
+  "repo": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/",
+  "modelUrl": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/model_int8.onnx",
+  "configUrl": "https://huggingface.co/Phoonnx/vits-vi_vn-vais1000-espeak-v2/resolve/bcdd99d69208616750077a2c2655900403864b2f/config.json",
+  "bytes": 18652561,
+  "sha256": "d80e016f0a4f80ac0b7612dad190434585d8dadfe256d6476532670785efba67",
+  "configBytes": 2900,
+  "configSha256": "e5d74f55b3e70d7894a70dccfbd739289b32981e6468ee27d0c1d9deac46e87f",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Mai",
+    "gender": "nu",
+    "medianF0Hz": 256.4
+   }
+  ],
+  "license": "CC BY 4.0 (HF tag and dataset VAIS-1000)",
+  "credit": "Vais1000 nhẹ: dữ liệu VAIS-1000 (VAIS), CC BY 4.0; mô hình Piper (Rhasspy), bản int8 do Phoonnx đóng gói.",
+  "note": "Same voice as the pinned Vais1000 (the repo model.onnx sha256 equals the pinned fp32 file); int8 is 18.7 MB instead of 63.2 MB. Python ORT CPU was ~2.5x slower than fp32 here, so test speed in wasm. Config is phoonnx format: phoneme_id_map values are plain ints, piper-worker.js supported() calls forEach on them and would throw, so normalise values to arrays (or patch the worker).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "needs-config-normalisation"
+ },
+ {
+  "id": "vi_VN-infore-espeak",
+  "name": "InfoRe",
+  "kind": "piper",
+  "status": "include-flagged",
+  "statusReason": "Female voice (~240 Hz) that loads and runs; licence risk equals the already shipped 25hours (InfoRe data, licence unknown). Drop if only clearly licensed voices are wanted.",
+  "repo": "https://huggingface.co/Phoonnx/vits-vi_vn-infore-espeak/resolve/371666573e0033e0357356ec8bc95d455236cd73/",
+  "modelUrl": "https://huggingface.co/Phoonnx/vits-vi_vn-infore-espeak/resolve/371666573e0033e0357356ec8bc95d455236cd73/model.onnx",
+  "configUrl": "https://huggingface.co/Phoonnx/vits-vi_vn-infore-espeak/resolve/371666573e0033e0357356ec8bc95d455236cd73/config.json",
+  "bytes": 63122309,
+  "sha256": "8c21eafdc108a392331d8237da0e5d52ecd44cd6003de963b8187cbfdc7e82d0",
+  "configBytes": 2917,
+  "configSha256": "307309f7877ac9420b693f948c3fecf89d23fb7638c830e7c087307691c25c14",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Hương InfoRe",
+    "gender": "nu",
+    "medianF0Hz": 239.7
+   }
+  ],
+  "license": "HF tag 'mit' (packager); upstream phatjkk/vits-tts-vietnamese states no licence; InfoRe corpus licence unclear (CC BY 4.0 on some mirrors, CC BY-NC 4.0 on ntt123/infore)",
+  "credit": "InfoRe: phatjkk/vits-tts-vietnamese (VITS), đóng gói Phoonnx (MIT); dữ liệu InfoRe, giấy phép chưa rõ.",
+  "note": "Ran with piper-worker phoneme ids (256 symbols). Config is phoonnx format (scalar ids in phoneme_id_map) so it needs the same normalisation as the int8 build.",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "needs-config-normalisation"
+ },
+ {
+  "id": "vi_VN-giong_nu_pho_thong-medium",
+  "name": "Nữ phổ thông",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Licence and training data unspecified; author says not used in production.",
+  "repo": "https://huggingface.co/vongocanhthi/acut-piper-vietnamese/resolve/e70267ed9e3f98f5734640f55b5d625284033ee3/piper/vi/vi_VN/giong_nu_pho_thong/medium/",
+  "modelUrl": "https://huggingface.co/vongocanhthi/acut-piper-vietnamese/resolve/e70267ed9e3f98f5734640f55b5d625284033ee3/piper/vi/vi_VN/giong_nu_pho_thong/medium/vi_VN-giong_nu_pho_thong-medium.onnx",
+  "configUrl": "https://huggingface.co/vongocanhthi/acut-piper-vietnamese/resolve/e70267ed9e3f98f5734640f55b5d625284033ee3/piper/vi/vi_VN/giong_nu_pho_thong/medium/vi_VN-giong_nu_pho_thong-medium.onnx.json",
+  "bytes": 63516051,
+  "sha256": "fa2bf181e405f05afc45f92e4158811602bfee5677d93d70f98b45f70ae4be8a",
+  "configBytes": 7179,
+  "configSha256": "438ebf5b957898a5eddfcbf908c1789ea6547c520deb566b44e79d32f56bda3c",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Nữ phổ thông",
+    "gender": "nu",
+    "medianF0Hz": 184.5
+   }
+  ],
+  "license": "HF tag 'other', no text; README calls it an archive of experimental trains, training data unstated",
+  "credit": "Nữ phổ thông: vongocanhthi/acut-piper-vietnamese (giấy phép chưa rõ).",
+  "note": "Config quality=training; piper_version 1.0.0.",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "vi_VN-thanh_nien_tu_tin-medium",
+  "name": "Thanh niên tự tin",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Licence and training data unspecified; author says not used in production.",
+  "repo": "https://huggingface.co/vongocanhthi/acut-piper-vietnamese/resolve/e70267ed9e3f98f5734640f55b5d625284033ee3/piper/vi/vi_VN/thanh_nien_tu_tin/medium/",
+  "modelUrl": "https://huggingface.co/vongocanhthi/acut-piper-vietnamese/resolve/e70267ed9e3f98f5734640f55b5d625284033ee3/piper/vi/vi_VN/thanh_nien_tu_tin/medium/vi_VN-thanh_nien_tu_tin-medium.onnx",
+  "configUrl": "https://huggingface.co/vongocanhthi/acut-piper-vietnamese/resolve/e70267ed9e3f98f5734640f55b5d625284033ee3/piper/vi/vi_VN/thanh_nien_tu_tin/medium/vi_VN-thanh_nien_tu_tin-medium.onnx.json",
+  "bytes": 63516051,
+  "sha256": "661424f606eb07b1dce29232a36192bf0dbbfac114ac30b3bbe1c14d53e9c1fb",
+  "configBytes": 7184,
+  "configSha256": "4b72bdc8bc83becaec2c7d4fb9608e7f29476fd2f7411cbe5708e6864b089255",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Thanh niên tự tin",
+    "gender": null,
+    "medianF0Hz": 165.8
+   }
+  ],
+  "license": "HF tag 'other', no text; README calls it an archive of experimental trains, training data unstated",
+  "credit": "Thanh niên tự tin: vongocanhthi/acut-piper-vietnamese (giấy phép chưa rõ).",
+  "note": "Config quality=training; piper_version 1.0.0.",
+  "verified": {
+   "loads": true,
+   "gender": false
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-banmai",
+  "name": "Ban Mai",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/banmai.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/banmai.onnx.json",
+  "bytes": 63516050,
+  "sha256": "9f599998f244511edd3df757febc0653ee94bfdbe673740f25c98c9b9b374984",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Ban Mai",
+    "gender": "nu",
+    "medianF0Hz": 218.3
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Ban Mai: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-calmwoman3688",
+  "name": "Calm Woman",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/calmwoman3688.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/calmwoman3688.onnx.json",
+  "bytes": 63516050,
+  "sha256": "8db60d8afc50dc0921fd3a1b0b942813f44cc3744dbe2534617f2b8726096e7e",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Calm Woman",
+    "gender": null,
+    "medianF0Hz": 188.5
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Calm Woman: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": false
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-chieuthanh",
+  "name": "Chiếu Thành",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/chieuthanh.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/chieuthanh.onnx.json",
+  "bytes": 63516050,
+  "sha256": "5b3059395e1d2f3d7499deaf3463615b5281c607465ea274d82ce84d93d61ac3",
+  "configBytes": 4866,
+  "configSha256": "77c49591a8786c1842e06c328360cb5ccd6aa8b57322b2373e19c69f81452a0a",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Chiếu Thành",
+    "gender": "nam",
+    "medianF0Hz": 128.2
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Chiếu Thành: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-deepman3909",
+  "name": "Deep Man",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/deepman3909.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/deepman3909.onnx.json",
+  "bytes": 63516050,
+  "sha256": "1fb3a404e9927c87367d4175e8cad24ffc6d9959af29888c38682e5ec621056c",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Deep Man",
+    "gender": null,
+    "medianF0Hz": 183.8
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Deep Man: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": false
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-duyoryx3175",
+  "name": "Duy Oryx",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/duyoryx3175.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/duyoryx3175.onnx.json",
+  "bytes": 63516050,
+  "sha256": "0d6f6b95eee7256f18115c09ad1cbdb69acddf87761549ec1a7decd19a4eba5c",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Duy Oryx",
+    "gender": "nam",
+    "medianF0Hz": 92.6
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Duy Oryx: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-lacphi",
+  "name": "Lạc Phi",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/lacphi.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/lacphi.onnx.json",
+  "bytes": 63516050,
+  "sha256": "c6e496c69c05f6043efd9967f0fb98d34b7cf94b0e698de43169253d34b318b2",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Lạc Phi",
+    "gender": "nu",
+    "medianF0Hz": 229.7
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Lạc Phi: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-maiphuong",
+  "name": "Mai Phương",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/maiphuong.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/maiphuong.onnx.json",
+  "bytes": 63516050,
+  "sha256": "3d8384d05a0569be1a0a4da12d7582e7d0500b1f55139584e70f310dac92b01b",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Mai Phương",
+    "gender": "nu",
+    "medianF0Hz": 206.1
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Mai Phương: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-manhdung",
+  "name": "Mạnh Dũng",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/manhdung.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/manhdung.onnx.json",
+  "bytes": 63516050,
+  "sha256": "b5e4d3b55e02847082a07ddca34bccaca201bc83a4441b974accac699645bfe0",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Mạnh Dũng",
+    "gender": null,
+    "medianF0Hz": 179.3
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Mạnh Dũng: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": false
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-minhkhang",
+  "name": "Minh Khang",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/minhkhang.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/minhkhang.onnx.json",
+  "bytes": 63516050,
+  "sha256": "3c95962901b3c3dd03d6de636625f6f3608877d69d7fb5cb20f9c26b202f3453",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Minh Khang",
+    "gender": null,
+    "medianF0Hz": 160.4
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Minh Khang: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": false
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-minhquang",
+  "name": "Minh Quang",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/minhquang.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/minhquang.onnx.json",
+  "bytes": 63516050,
+  "sha256": "0a559df4c4eaab442e0d2007f32888f87567900dfe1a4e9f1632f64070090e17",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Minh Quang",
+    "gender": null,
+    "medianF0Hz": 151.0
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Minh Quang: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": false
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-phuongtrang",
+  "name": "Phương Trang",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/phuongtrang.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/phuongtrang.onnx.json",
+  "bytes": 63516050,
+  "sha256": "78e7f514503652a666e3e4b4d0d8fdc42f03d81a775a521b3119d1d7e6fc303f",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Phương Trang",
+    "gender": "nu",
+    "medianF0Hz": 204.2
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Phương Trang: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-taian2",
+  "name": "Tài An 2",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/taian2.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/taian2.onnx.json",
+  "bytes": 63516050,
+  "sha256": "74e911f0c6d32e3e14811271f5da896befadbdea418272b72c7ad228c6322498",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Tài An 2",
+    "gender": "nam",
+    "medianF0Hz": 120.5
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Tài An 2: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-taian4",
+  "name": "Tài An 4",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/taian4.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/taian4.onnx.json",
+  "bytes": 63516050,
+  "sha256": "45f5e1eab57f84361d109f1b0ff9a512151bd78a0a675351a633be12101e2877",
+  "configBytes": 4855,
+  "configSha256": "971f57f8d504223fee5b40d664f503cf769baf7db21f7d2ae0554a75d07de2f8",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Tài An 4",
+    "gender": "nam",
+    "medianF0Hz": 115.4
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Tài An 4: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-thientam",
+  "name": "Thiện Tâm",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/",
+  "modelUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/thientam.onnx",
+  "configUrl": "https://huggingface.co/sannht/vi_voice/resolve/62e57b18157ed213b3863a7a8a35b14d3404554b/tts-model/thientam.onnx.json",
+  "bytes": 63516050,
+  "sha256": "2ac4616193b00c68d10997670ad617c6a3798a05262638b4811b2448e77c85dc",
+  "configBytes": 4866,
+  "configSha256": "77c49591a8786c1842e06c328360cb5ccd6aa8b57322b2373e19c69f81452a0a",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Thiện Tâm",
+    "gender": "nam",
+    "medianF0Hz": 101.6
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Thiện Tâm: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-adam1",
+  "name": "Adam",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/",
+  "modelUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/adam1.onnx",
+  "configUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/config.json",
+  "bytes": 63531379,
+  "sha256": "90e73d171447825fa8442fea8bf39c54bcfb206958f05170361e0fa3ba5c48eb",
+  "configBytes": 3705,
+  "configSha256": "6ce7b1bac4cf40410cd3c75fb100475306877850f5697f3d4daeeb3225410271",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Adam",
+    "gender": "nam",
+    "medianF0Hz": 130.5
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Adam: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Config is the mirror shared config.json, so the config file name does not follow <id>.onnx.json (needs a url override). Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-kinhphat",
+  "name": "Kinh Phát",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/",
+  "modelUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/kinhphat.onnx",
+  "configUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/config.json",
+  "bytes": 63531379,
+  "sha256": "01e4dc4b3930538f01ae4bef11dd17655e42c87e9bb01bb37f1a7514bdc44eed",
+  "configBytes": 3705,
+  "configSha256": "6ce7b1bac4cf40410cd3c75fb100475306877850f5697f3d4daeeb3225410271",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Kinh Phát",
+    "gender": "nam",
+    "medianF0Hz": 116.1
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Kinh Phát: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Config is the mirror shared config.json, so the config file name does not follow <id>.onnx.json (needs a url override). Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-minhthu",
+  "name": "Minh Thu",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/",
+  "modelUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/minhthu.onnx",
+  "configUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/config.json",
+  "bytes": 63531379,
+  "sha256": "2c2f8b7ee799d4db6dbb64446c363e531368cbf9fcff20fa5ac4317f23611aec",
+  "configBytes": 3705,
+  "configSha256": "6ce7b1bac4cf40410cd3c75fb100475306877850f5697f3d4daeeb3225410271",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Minh Thu",
+    "gender": "nu",
+    "medianF0Hz": 315.0
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Minh Thu: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Config is the mirror shared config.json, so the config file name does not follow <id>.onnx.json (needs a url override). Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-vunga",
+  "name": "Vũ Nga",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/",
+  "modelUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/vunga.onnx",
+  "configUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/config.json",
+  "bytes": 63531379,
+  "sha256": "8cd83983d719c97b4928354b709cbf48cfc9928443762fe7279463f7203c04ba",
+  "configBytes": 3705,
+  "configSha256": "6ce7b1bac4cf40410cd3c75fb100475306877850f5697f3d4daeeb3225410271",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Vũ Nga",
+    "gender": "nu",
+    "medianF0Hz": 282.7
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Vũ Nga: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Config is the mirror shared config.json, so the config file name does not follow <id>.onnx.json (needs a url override). Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "nghi-yannew",
+  "name": "Yan",
+  "kind": "piper",
+  "status": "hold",
+  "statusReason": "Provenance: trained on celebrity/commercial voice audio, no weights licence, right-of-publicity risk. Technically fine; ship only if the owner accepts the risk.",
+  "repo": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/",
+  "modelUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/yannew.onnx",
+  "configUrl": "https://huggingface.co/doof-ferb/nghitts-copy/resolve/2afd53f1bd54c10877ecd665a99848271123aa7b/piper-tts/config.json",
+  "bytes": 63516050,
+  "sha256": "8cf8f0ae89cf205da78e515598c09fffb2cdcdb675f6241b90b9472e97a5d58a",
+  "configBytes": 3705,
+  "configSha256": "6ce7b1bac4cf40410cd3c75fb100475306877850f5697f3d4daeeb3225410271",
+  "sampleRate": 22050,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Yan",
+    "gender": "nu",
+    "medianF0Hz": 259.4
+   }
+  ],
+  "license": "Unspecified for weights (sannht index.json says 'unknown'; doof-ferb mirror tag apache-2.0 refers to NGHI-TTS code; upstream GitHub NOASSERTION). Voices were fine-tuned from audio of celebrities / commercial TTS voices.",
+  "credit": "Yan: NGHI-TTS (nghimestudio), giấy phép trọng số chưa rõ.",
+  "note": "Loads and runs. Config is the mirror shared config.json, so the config file name does not follow <id>.onnx.json (needs a url override). Probably cloned from a real or commercial voice (names such as Ban Mai, Mai Phương, Mạnh Dũng match commercial Vietnamese TTS voices).",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "ok"
+ },
+ {
+  "id": "kokoro-vi-web",
+  "name": "Kokoro 14 giọng",
+  "kind": "kokoro-web",
+  "status": "include-conditional",
+  "statusReason": "Only source of 14 permissive (Apache-2.0) male and female voices: 83 MB model plus 0.5 MB per voice. Needs engineering: onnxruntime-web >= 1.30 (project bundles 1.22.0, which the card says gives silently wrong output), session option disable_quant_qdq=1, and a kokoro-worker variant that feeds ref_s (row min(n,510)-1 of the voice .bin, n = tokens without the 2 pads) instead of the voice int64 input.",
+  "repo": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/",
+  "modelUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/kokoro_vi.web.onnx",
+  "configUrl": null,
+  "bytes": 82653554,
+  "sha256": "11f1a9a1f675575a027547206f11c6cd318119d92540d456391cc376621ba04c",
+  "configBytes": null,
+  "configSha256": null,
+  "sampleRate": 24000,
+  "speakers": [
+   {
+    "sid": 0,
+    "name": "Diễm Trinh",
+    "gender": "nu",
+    "medianF0Hz": 285.7,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/diem_trinh.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "ebd57307c0913fc06bca0acf8170b7f5d65dc1cb103ae42f91d36b3cef34495a",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 1,
+    "name": "Đức An",
+    "gender": "nam",
+    "medianF0Hz": 177.1,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/duc_an.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "9729a7a6888660ac8147a9bce7d1c9bb6d12ec15221764a6e6ba0c87833eab82",
+    "genderBasis": "F0 borderline plus Vietnamese given name (unconfirmed)"
+   },
+   {
+    "sid": 2,
+    "name": "Đức Duy",
+    "gender": "nam",
+    "medianF0Hz": 143.3,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/duc_duy.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "0defaafea4d30679e7fc71d5284359f71812d0708dbc7e8920fdf73b980b54d6",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 3,
+    "name": "Hưng Thịnh",
+    "gender": "nam",
+    "medianF0Hz": 161.1,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/hung_thinh.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "b67fb932eefeb7e4fdb7c998fdf8676a78467d8b3c11c4fa7c1f5be4697a3b5a",
+    "genderBasis": "F0 borderline plus Vietnamese given name (unconfirmed)"
+   },
+   {
+    "sid": 4,
+    "name": "Mai Linh",
+    "gender": "nu",
+    "medianF0Hz": 279.1,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/mai_linh.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "d917a7048b12efdabb636e6e1eaaa63ae70851b58cf30a09ee948b55b6d0ca5b",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 5,
+    "name": "Mai Loan",
+    "gender": "nu",
+    "medianF0Hz": 279.1,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/mai_loan.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "443f5c5a3147f2a2345fd15cfc82bcb8120ff809a2bdfd188efce95f73656b36",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 6,
+    "name": "Mạnh Dũng",
+    "gender": "nam",
+    "medianF0Hz": 148.1,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/manh_dung.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "e4dade38606f12545cf73e0a5600fbefc5534cf3afbd31055ba1763726ecfa63",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 7,
+    "name": "Mỹ Yến",
+    "gender": "nu",
+    "medianF0Hz": 235.3,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/my_yen.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "935224b602b9ab917375f36107a661fe1ce01ca4d5ecb426685a8552ed9a37d4",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 8,
+    "name": "Ngọc Huyền",
+    "gender": "nu",
+    "medianF0Hz": 269.7,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/ngoc_huyen.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "7f2554fd3f8e56748cb8c1f755335dc9b421783341c27574ee52affd367887ad",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 9,
+    "name": "Phát Tài",
+    "gender": "nam",
+    "medianF0Hz": 173.9,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/phat_tai.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "31a1259b74ff5191e1320d692e51790c5e25ed411701465ef8599689b1c9a317",
+    "genderBasis": "F0 borderline plus Vietnamese given name (unconfirmed)"
+   },
+   {
+    "sid": 10,
+    "name": "Storyvert",
+    "gender": "nu",
+    "medianF0Hz": 260.9,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/storyvert.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "1b2929c66e258f563b75d286a586a783fb3c962a9da3e0ad5a7c587643ab0545",
+    "genderBasis": "F0 borderline plus Vietnamese given name (unconfirmed)"
+   },
+   {
+    "sid": 11,
+    "name": "Thành Đạt",
+    "gender": "nam",
+    "medianF0Hz": 135.2,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/thanh_dat.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "5ac281a299b49ff715fb31cd387d71746beefb2dab8cce69b02ac80ce9dea495",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 12,
+    "name": "Thục Trinh",
+    "gender": "nu",
+    "medianF0Hz": 315.8,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/thuc_trinh.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "5be77562f0fd5ccefe83e0bc18c6271df5e67b23fcafcd6210009d85ec115f31",
+    "genderBasis": "F0 clear"
+   },
+   {
+    "sid": 13,
+    "name": "Tuấn Ngọc",
+    "gender": null,
+    "medianF0Hz": 201.7,
+    "voiceUrl": "https://huggingface.co/relingo/kokoro-vi-web/resolve/8d088e9470451e2d88a707be82f58eb7f72d1c36/voices/tuan_ngoc.bin",
+    "voiceBytes": 522240,
+    "voiceSha256": "bc0c98f5819b1d7598b229ea55da1dae3187048326423664dd7222095a38924f",
+    "genderBasis": "F0 borderline plus Vietnamese given name (unconfirmed)"
+   }
+  ],
+  "license": "Apache-2.0 (relingo/kokoro-vi-web; base contextboxai/Kokoro-Vietnamese Apache-2.0; hexgrad/Kokoro-82M Apache-2.0); training-data licences not stated",
+  "credit": "Kokoro 14 giọng: relingo/kokoro-vi-web, chuyển đổi từ contextboxai/Kokoro-Vietnamese (Apache-2.0) và hexgrad/Kokoro-82M (Apache-2.0).",
+  "note": "Verified in Python onnxruntime 1.30 with disable_quant_qdq=1 using token ids from the app own kokoro/frontend.js (SEA-G2P adapter, same 0-padded ids as the Lite model): all 14 voices run, 9-13 s of audio for two test sentences, plausible durations. Intelligibility NOT listened to; the frontend is an adapter written for Lite, not the vig2p G2P the teacher was trained with.",
+  "verified": {
+   "loads": true,
+   "gender": true
+  },
+  "workerCompat": "needs-new-worker-variant"
+ }
+]

@@ -4,7 +4,8 @@
  * toggle and read / current state.
  */
 import { copyText } from '../core/export-file';
-import type { ChapterRef, Progress, Route, StoryDetail, ViewContext } from '../core/contracts';
+import { shareLink } from '../core/share';
+import type { ChapterRef, Progress, Route, StoryDetail, StorySummary, ViewContext } from '../core/contracts';
 import { cover, hydrateCovers } from '../core/covers';
 import { data, isAbort } from '../core/data';
 import { debounce, on } from '../core/events';
@@ -16,6 +17,8 @@ import { progress } from '../core/progress';
 import { href, setQuery } from '../core/router';
 import { announce, showError, skeleton, toast, virtualList, type VirtualListHandle } from '../core/ui';
 import { setCrumbs } from '../shell';
+import { storyCard } from './cards';
+import { sameAuthor, sameGenre } from './story-extras';
 
 const ROW_H = 48;
 /** Rows per block: inside a block the chapters run down the first column, then the next. */
@@ -113,6 +116,7 @@ function actions(s: State): SafeHtml {
     ${has ? html`<button type="button" class="btn btn-lg" data-act="listen">${icon('headphones')}<span>Nghe</span></button>` : ''}
     <button type="button" class="btn btn-lg" data-act="follow" aria-pressed="${followed ? 'true' : 'false'}">${icon('heart')}<span>${followed ? 'Đang theo dõi' : 'Theo dõi'}</span></button>
     ${has ? html`<button type="button" class="btn btn-lg" data-act="download">${icon('download')}<span data-dl-label>Tải về</span></button>` : ''}
+    <button type="button" class="btn btn-lg btn-icon-only" data-act="share" aria-label="Chia sẻ truyện" title="Chia sẻ">${icon('share')}</button>
     <button type="button" class="btn btn-lg btn-icon-only" data-act="copy" aria-label="Sao chép liên kết truyện" title="Sao chép liên kết">${icon('link')}</button>`;
 }
 
@@ -121,7 +125,7 @@ function meta(st: StoryDetail): SafeHtml {
   const tags = [...new Set([...(st.genres || []), ...(st.tags || [])].filter(Boolean))].slice(0, 16);
   const last = st.chapters[st.chapters.length - 1];
   const rows: SafeHtml[] = [];
-  if (st.author) rows.push(html`<div class="meta-row"><dt>Tác giả</dt><dd>${st.author}</dd></div>`);
+  if (st.author) rows.push(html`<div class="meta-row"><dt>Tác giả</dt><dd><a class="link" href="${href.search(st.author)}" title="Tìm truyện của tác giả này">${st.author}</a></dd></div>`);
   if (st.status) rows.push(html`<div class="meta-row"><dt>Trạng thái</dt><dd>${st.status}</dd></div>`);
   rows.push(html`<div class="meta-row"><dt>Số chương</dt><dd>${fmtNum(st.chapters.length)}</dd></div>`);
   if (group) rows.push(html`<div class="meta-row"><dt>Kho</dt><dd><a class="link" href="${href.lib(st.source, group)}">${repoLabel(group)}</a></dd></div>`);
@@ -291,6 +295,33 @@ async function copyLink(): Promise<void> {
   else toast({ message: 'Không sao chép được liên kết.', kind: 'error' });
 }
 
+function shareStory(s: State): void {
+  void shareLink({ title: s.st.name, text: s.st.author ? `${s.st.name} - ${s.st.author}` : s.st.name, url: location.href });
+}
+
+const related = (id: string, title: string, list: StorySummary[], source: string): SafeHtml =>
+  html`<section class="section" aria-labelledby="${id}">
+    <div class="section-head"><h2 id="${id}" class="section-title">${title}</h2></div>
+    <div class="shelf shelf-related">${list.map((x) => storyCard(x, source))}</div>
+  </section>`;
+
+/** "Cùng tác giả" and "Cùng thể loại" from the cached catalog of the source; hidden when empty. */
+function loadRelated(s: State): void {
+  const box = s.el.querySelector<HTMLElement>('#st-related');
+  if (!box) return;
+  data.stories(s.st.source, null, { signal: s.ctx.signal }).then(
+    (list) => {
+      if (state !== s) return;
+      const author = sameAuthor(list, s.st);
+      const genre = sameGenre(list, s.st, new Set(author.map((x) => x.key)));
+      if (!author.length && !genre.length) return;
+      render(box, html`${author.length ? related('st-rel-author', 'Cùng tác giả', author, s.st.source) : ''}${genre.length ? related('st-rel-genre', 'Cùng thể loại', genre, s.st.source) : ''}`);
+      hydrateCovers(box);
+    },
+    () => {},
+  );
+}
+
 function onClick(e: Event): void {
   const s = state;
   if (!s) return;
@@ -307,6 +338,9 @@ function onClick(e: Event): void {
     }
     case 'download':
       void startDownload(s, t as HTMLButtonElement);
+      break;
+    case 'share':
+      shareStory(s);
       break;
     case 'copy':
       void copyLink();
@@ -431,6 +465,7 @@ function show(el: HTMLElement, route: Route, ctx: ViewContext, st: StoryDetail):
         </div>
       </header>
       ${synopsis(st)} ${chapterSection(s)}
+      <div id="st-related"></div>
     </article>`,
   );
   hydrateCovers(el);
@@ -438,6 +473,7 @@ function show(el: HTMLElement, route: Route, ctx: ViewContext, st: StoryDetail):
   applyOrder(s);
   buildList(s);
   bind(s);
+  loadRelated(s);
 }
 
 export async function mount(el: HTMLElement, route: Route, ctx: ViewContext): Promise<void> {

@@ -145,7 +145,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		s.apiProgress(w, r, q, user)
 	case "library":
 		s.apiLibrary(w, r, q, user)
-	case "auth/google", "auth/me", "auth/logout":
+	case "auth/google", "auth/me", "auth/logout", "auth/account":
 		s.apiAuth(w, r, route, user)
 	case "sources":
 		s.apiSources(w, r)

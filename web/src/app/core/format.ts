@@ -83,8 +83,9 @@ export function chapterTitle(ch: ChapterLike): string {
 }
 
 /** Repository name for display: "Done_CoTich" → "Co Tich". */
-export function repoLabel(repo: string, prefix = 'Done_'): string {
-  const s = repo.startsWith(prefix) ? repo.slice(prefix.length) : repo;
+export function repoLabel(repo: string, prefixes = 'Done_,Continue_,Continune_'): string {
+  const pf = prefixes.split(',').find((p) => p && repo.startsWith(p));
+  const s = pf ? repo.slice(pf.length) : repo;
   return s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').trim() || repo;
 }
 

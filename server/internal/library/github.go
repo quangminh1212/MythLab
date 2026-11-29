@@ -186,7 +186,7 @@ func (p *GitHubProvider) reposFromTrees() []Repo {
 }
 
 func (p *GitHubProvider) validRepoName(name string) bool {
-	return repoNameRe.MatchString(name) && name != "." && name != ".." && strings.HasPrefix(name, p.prefix)
+	return repoNameRe.MatchString(name) && name != "." && name != ".." && hasAnyPrefix(name, p.prefix)
 }
 
 func (p *GitHubProvider) fetchRepos(ctx context.Context) ([]Repo, error) {
@@ -1106,4 +1106,14 @@ func (p *GitHubProvider) WarmCatalog(ctx context.Context, details bool, pause ti
 		}
 	}
 	return done, total, nil
+}
+
+// hasAnyPrefix reports whether name starts with one of the comma-separated prefixes (e.g. "Done_,Continue_").
+func hasAnyPrefix(name, prefixes string) bool {
+	for _, pf := range strings.Split(prefixes, ",") {
+		if pf = strings.TrimSpace(pf); pf != "" && strings.HasPrefix(name, pf) {
+			return true
+		}
+	}
+	return false
 }
