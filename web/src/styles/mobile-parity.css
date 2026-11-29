@@ -31,3 +31,105 @@
     overscroll-behavior-y: none;
   }
 }
+
+/* Phone compaction: a quieter, denser layout. Same controls, less chrome (smaller headings, tighter rhythm,
+ * secondary actions in one row, one-line toasts). Tap targets stay at 40px or more. */
+@media (max-width: 699px) {
+  :root {
+    --topbar-h: 50px;
+    --fs-2xl: 1.375rem;
+    --fs-xl: 1.125rem;
+    --fs-lg: 1rem;
+  }
+
+  .page {
+    padding-top: 12px;
+    padding-bottom: 40px;
+  }
+
+  .page-head {
+    margin-bottom: 12px;
+  }
+
+  .hero {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+  }
+
+  .hero-title {
+    font-size: 1.15rem;
+    max-width: none;
+  }
+
+  .hero-text {
+    margin-top: 4px;
+    font-size: var(--fs-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .shelf {
+    gap: 10px;
+  }
+
+  .section-head {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .section-head .section-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.0625rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .story-head {
+    gap: 10px;
+  }
+
+  .story-cover {
+    width: 112px;
+  }
+
+  .story-title {
+    font-size: 1.25rem;
+  }
+
+  /* primary action full width, text buttons wrap three to a row, icon buttons stay square */
+  .story-actions {
+    gap: 8px;
+  }
+
+  .story-actions .btn {
+    flex: 1 1 96px;
+    min-height: 40px;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+
+  .story-actions .btn-primary {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+
+  .story-actions .btn-icon-only {
+    flex: 0 0 40px;
+  }
+
+  .toasts {
+    padding: 0 12px;
+  }
+
+  .toast {
+    padding: 8px 12px;
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+  }
+}
