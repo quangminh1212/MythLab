@@ -3,6 +3,9 @@
  * "Tải và cài đặt" with a progress bar. All work is in `core/app-update.ts`.
  */
 import { appUpdate, fmtMB, type UpdateState } from '../core/app-update';
+import { apkUrl } from '../core/app-download';
+import { backend } from '../core/backend/index';
+import { isIOS } from '../core/platform';
 import { html, render, type SafeHtml } from '../core/html';
 import { icon } from '../core/icons';
 import { helpSection, onHelpClick } from './help';
@@ -53,6 +56,24 @@ function body(s: UpdateState, installed: string): { text: string; err: boolean; 
   }
 }
 
+/** Browser only (the native apps already are the app): where to get MythLab on Android and on iPhone/iPad. */
+function downloadSection(): SafeHtml {
+  const ios = isIOS();
+  const android = html`<div class="dl-item">
+      <h4 class="dl-h">Android</h4>
+      <p class="hint">Tải tệp APK rồi mở để cài. Lần đầu Android sẽ hỏi cho phép cài từ nguồn này; sau đó app tự báo khi có bản mới.</p>
+      <div class="ss-actions"><a class="btn btn-primary" href="${apkUrl(backend.serverBase)}" download>${icon('download')}<span>Tải MythLab cho Android</span></a></div>
+    </div>`;
+  const apple = html`<div class="dl-item">
+      <h4 class="dl-h">iPhone / iPad</h4>
+      <p class="hint">Chưa có trên App Store. Mở trang này bằng Safari, bấm Chia sẻ rồi chọn “Thêm vào Màn hình chính”: MythLab chạy toàn màn hình như một app.</p>
+    </div>`;
+  return html`<section class="ss-sec" aria-labelledby="ss-h-dl">
+    <h3 class="ss-h" id="ss-h-dl">Tải ứng dụng</h3>
+    ${ios ? html`${apple}${android}` : html`${android}${apple}`}
+  </section>`;
+}
+
 export function mountApp(el: HTMLElement): () => void {
   let alive = true;
   let installed = '';
@@ -73,7 +94,7 @@ export function mountApp(el: HTMLElement): () => void {
         <p class="hint">Bản mới được tải từ máy chủ MythLab và cài đè lên bản hiện tại; truyện đã tải, lịch sử đọc và cài đặt vẫn được giữ.</p>
       </section>`
       : html``;
-    render(el, html`${update}${helpSection()}`);
+    render(el, html`${appUpdate.available() ? '' : downloadSection()}${update}${helpSection()}`);
   };
 
   const onClick = (e: Event): void => {

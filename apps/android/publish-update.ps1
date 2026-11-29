@@ -43,6 +43,9 @@ ssh $Server "mkdir -p '$RemoteDir'"
 if ($LASTEXITCODE) { throw 'ssh mkdir thất bại' }
 scp $Apk "${Server}:$RemoteDir/$name"
 if ($LASTEXITCODE) { throw 'scp APK thất bại' }
+# stable name for the "Tải ứng dụng" button (a copy, so the versioned file the manifest names stays put)
+ssh $Server "cp -f '$RemoteDir/$name' '$RemoteDir/MythLab.apk'"
+if ($LASTEXITCODE) { throw 'ssh cp MythLab.apk thất bại' }
 scp $tmp "${Server}:$RemoteDir/latest.json"
 if ($LASTEXITCODE) { throw 'scp latest.json thất bại' }
 Remove-Item $tmp -ErrorAction SilentlyContinue
