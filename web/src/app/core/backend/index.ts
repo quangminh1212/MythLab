@@ -98,7 +98,9 @@ async function select(): Promise<BackendKind> {
     impl = createServerBackend(cfg.url, cfg.key || '');
     return 'server';
   }
-  return 'none';
+  // nothing configured: use the MythLab server (it holds the GitHub source and access settings), no setup screen
+  impl = createServerBackend(NATIVE_SERVER_URL, '');
+  return 'server';
 }
 
 
@@ -150,7 +152,7 @@ export const backend = {
     return impl && impl.kind === 'server' ? impl.auth : null;
   },
   /** PUT/POST JSON to the server API. Only the server backend can write: GitHub-direct rejects with 501. */
-  async send<T = unknown>(method: 'PUT' | 'POST', path: string, body: unknown, opts?: SendOptions): Promise<T> {
+  async send<T = unknown>(method: 'PUT' | 'POST' | 'DELETE', path: string, body: unknown, opts?: SendOptions): Promise<T> {
     await backend.init();
     if (!impl) throw NONE();
     if (impl.kind !== 'server') throw new ApiError('Nguồn dữ liệu này không hỗ trợ ghi', 501, { code: 'no_send' });
