@@ -314,6 +314,11 @@ export function prefetch(engine: TtsEngine | null, chunk: Chunk | undefined): vo
   if (engine === 'piper') piperPrefetch(chunk?.text);
 }
 
+/** Prepares the chunks after the current one; a device voice queues only the very next chunk behind the current one. */
+export function prefetchAhead(engine: TtsEngine | null, chunks: readonly Chunk[]): void {
+  for (const c of engine === 'native' ? chunks.slice(0, 1) : chunks) prefetch(engine, c);
+}
+
 /** How many chunks ahead are synthesised (about 15 s of speech each): covers a screen-off stretch of CPU throttling. */
 export const LOOKAHEAD = 3;
 
@@ -409,6 +414,14 @@ function clipStop(): void {
     a.removeAttribute('src');
     a.load();
   }
+  // keep the element alive with the silent loop between clips and chapters
+  if (a) holdSilence(a);
+}
+
+/** Drops the silent loop (player closed). */
+export function releaseHold(): void {
+  hold = '';
+  clipStop();
 }
 
 /** Applies a new speed to the clip that is playing. */
@@ -567,7 +580,6 @@ export function speak(engine: TtsEngine, chunk: Chunk, o: SpeakOptions): Promise
 
 /** Silences every engine. */
 export function stopAll(): void {
-  hold = '';
   clipStop();
   nativeStop();
 }

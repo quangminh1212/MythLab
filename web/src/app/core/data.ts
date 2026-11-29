@@ -59,7 +59,12 @@ export function invalidate(prefix = ''): void {
   if (!prefix) cache.clear();
   else for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k);
 }
-on('backend', () => invalidate());
+on('backend', () => {
+  invalidate();
+  gen++;
+  local = null;
+  localLoading = null;
+});
 
 /** True for an aborted request: views ignore these. */
 export const isAbort = (e: unknown): boolean => (e as { name?: string } | null)?.name === 'AbortError';
@@ -317,12 +322,16 @@ function rank(all: StorySummary[], query: string, o: { limit?: number; offset?: 
 /** The whole library when every source is served by this device/server (no GitHub repositories): searched in memory. */
 let local: { items: StorySummary[]; at: number } | null = null;
 let localLoading: Promise<void> | null = null;
+/** Bumped when the backend changes: a library load that started earlier is discarded. */
+let gen = 0;
 const LOCAL_FRESH = 5 * 60_000;
 
 async function loadLocal(): Promise<void> {
+  const my = gen;
   await backend.init();
   if (backend.api < 2) return;
   const src = (await sources()).sources.filter((s) => s.available);
+  if (my !== gen) return;
   if (!src.length || src.some((s) => s.kind === 'github')) {
     local = null;
     return;
@@ -330,15 +339,16 @@ async function loadLocal(): Promise<void> {
   const lists = await Promise.all(
     src.map((s) => backend.get<StoriesResponse>(`/stories?source=${enc(s.id)}`, { timeout: 90_000 }).then((j) => (j.stories || []).map((x) => ({ ...x, source: s.id, repo: null })))),
   );
-  local = { items: lists.flat(), at: Date.now() };
+  if (my === gen) local = { items: lists.flat(), at: Date.now() };
 }
 
 /** Loads the story list ahead of time so the first search is instant. Safe to call repeatedly. */
 export function preload(): Promise<void> {
+  const my = gen;
   localLoading ??= loadLocal()
     .catch(() => {})
     .finally(() => {
-      localLoading = null;
+      if (my === gen) localLoading = null;
     });
   return localLoading;
 }

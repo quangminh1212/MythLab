@@ -140,10 +140,17 @@ let seq = 0;
 const waiting = new Map<string, { st: CoverRef; w: number }>();
 let io: IntersectionObserver | null = null;
 
+function shown(img: HTMLImageElement): void {
+  img.classList.add('ok');
+  // the filter-heavy placeholder is no longer needed once the image has faded in
+  const gc = img.parentElement?.querySelector(':scope > svg.gc');
+  if (gc) setTimeout(() => gc.remove(), 350);
+}
+
 function reveal(img: HTMLImageElement): void {
-  if (img.complete && img.naturalWidth > 0) img.classList.add('ok');
+  if (img.complete && img.naturalWidth > 0) shown(img);
   else {
-    img.addEventListener('load', () => img.classList.add('ok'), { once: true });
+    img.addEventListener('load', () => shown(img), { once: true });
     img.addEventListener('error', () => img.remove(), { once: true });
   }
 }

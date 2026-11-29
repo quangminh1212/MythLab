@@ -45,19 +45,25 @@ function personalShelves(): SafeHtml {
 }
 
 /** Strip with the running offline downloads (read-only); empty when nothing downloads. */
+const dlMeta = (j: ReturnType<typeof offline.activeJobs>[number]): { pct: number; meta: string } => {
+  const p = j.progress;
+  const pct = p.total ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+  return { pct, meta: `${p.total ? `${fmtNum(p.done)} / ${fmtNum(p.total)} chương (${pct}%)` : 'Đang chuẩn bị…'}${p.failed ? ` · ${fmtNum(p.failed)} lỗi` : ''}` };
+};
+const dlSigOf = (jobs: ReturnType<typeof offline.activeJobs>): string => jobs.map((j) => `${j.source}|${j.key}|${j.state}`).join(',');
+
 function downloadStrip(): SafeHtml {
   const jobs = offline.activeJobs();
   if (!jobs.length) return html``;
   const names = new Map(library.follows().map((f) => [`${f.source}|${f.key}`, f.name]));
   return html`<section class="section dl-strip" aria-label="Đang tải về">
     ${jobs.map((j) => {
-      const p = j.progress;
-      const pct = p.total ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+      const { pct, meta } = dlMeta(j);
       const name = progress.get(j.source, j.key)?.name || names.get(`${j.source}|${j.key}`) || j.key;
       return html`<a class="row dl-job" href="${href.story(j.source, j.key)}" title="Mở trang truyện ${name}">
         <span class="row-body">
           <span class="row-title">${icon('download')} ${j.state === 'paused' ? 'Tạm dừng' : 'Đang tải'}: ${name}</span>
-          <span class="row-meta">${p.total ? `${fmtNum(p.done)} / ${fmtNum(p.total)} chương (${pct}%)` : 'Đang chuẩn bị…'}${p.failed ? ` · ${fmtNum(p.failed)} lỗi` : ''}</span>
+          <span class="row-meta">${meta}</span>
           <progress class="bar" max="100" value="${pct}" aria-label="Đã tải ${pct}%"></progress>
         </span>
       </a>`;
@@ -160,7 +166,29 @@ export async function mount(el: HTMLElement, _route: Route, ctx: ViewContext): P
     hydrateCovers(personal);
   };
   const dl = el.querySelector<HTMLElement>('#home-downloads') as HTMLElement;
-  const refreshDl = (): void => render(dl, downloadStrip());
+  let dlSig = dlSigOf(offline.activeJobs());
+  const refreshDl = (): void => {
+    if (document.hidden) return;
+    const jobs = offline.activeJobs();
+    const sig = dlSigOf(jobs);
+    if (sig !== dlSig) {
+      dlSig = sig;
+      render(dl, downloadStrip());
+      return;
+    }
+    // same jobs: update text and bar in place so focus and hover survive
+    const rows = dl.querySelectorAll<HTMLElement>('.dl-job');
+    jobs.forEach((j, i) => {
+      const { pct, meta } = dlMeta(j);
+      const m = rows[i]?.querySelector('.row-meta');
+      if (m && m.textContent !== meta) m.textContent = meta;
+      const bar = rows[i]?.querySelector<HTMLProgressElement>('progress');
+      if (bar && bar.value !== pct) {
+        bar.value = pct;
+        bar.setAttribute('aria-label', `Đã tải ${pct}%`);
+      }
+    });
+  };
   // jobs start without an event: poll lightly while the home is open (cheap, read-only)
   const timer = window.setInterval(refreshDl, 1000);
   off = [on('follows', refreshPersonal), on('progress', (e) => e.key === null && refreshPersonal()), offline.onChange(refreshDl), () => window.clearInterval(timer)];

@@ -154,6 +154,10 @@ function open(c: Ctx): void {
     timers.add(t);
     return t;
   };
+  const cancel = (t: ReturnType<typeof setTimeout>): void => {
+    clearTimeout(t);
+    timers.delete(t);
+  };
 
   const hl = createHighlighter({ paraEl: (i) => paras[i] ?? null, paraText: (i) => paragraphs[i] ?? '', titleEl });
   const paged = (): boolean => S.readMode === 'page';
@@ -238,14 +242,14 @@ function open(c: Ctx): void {
     scheduleHide();
   }
   function scheduleHide(): void {
-    if (chromeTimer) clearTimeout(chromeTimer);
+    if (chromeTimer) cancel(chromeTimer);
     chromeTimer = later(() => {
       if (chrome.matches(':hover') || chrome.querySelector(':focus-visible') || overlayOpen()) return scheduleHide();
       root.classList.add('rd-hide');
     }, HIDE_AFTER);
   }
   function hideChrome(): void {
-    if (chromeTimer) clearTimeout(chromeTimer);
+    if (chromeTimer) cancel(chromeTimer);
     if (chrome.querySelector(':focus-visible')) return;
     root.classList.add('rd-hide');
   }
@@ -435,7 +439,7 @@ function open(c: Ctx): void {
   // arriving with ?end=1 never skips ahead.
   let nextTimer: ReturnType<typeof setTimeout> | null = null;
   const cancelNext = (): void => {
-    if (nextTimer) clearTimeout(nextTimer);
+    if (nextTimer) cancel(nextTimer);
     nextTimer = null;
   };
   function maybeAutoNext(dy: number): void {
@@ -487,7 +491,7 @@ function open(c: Ctx): void {
       if (e.defaultPrevented || e.button) return;
       const t = e.target as Element;
       if (t.closest('a, button, input, select, textarea')) return;
-      if (tapTimer) clearTimeout(tapTimer);
+      if (tapTimer) cancel(tapTimer);
       if (e.detail > 1 || selecting() || selAtDown) return;
       const x = e.clientX;
       const touch = (e as PointerEvent).pointerType === 'touch';
@@ -508,7 +512,7 @@ function open(c: Ctx): void {
   stage.addEventListener(
     'dblclick',
     (e) => {
-      if (tapTimer) clearTimeout(tapTimer);
+      if (tapTimer) cancel(tapTimer);
       const p = (e.target as Element).closest<HTMLElement>('#rd-body > p');
       if (!p) return;
       window.getSelection()?.removeAllRanges();

@@ -208,10 +208,13 @@ func sameEntry(a, b Entry) bool {
 // prune drops old tombstones and the oldest live entries over each kind's cap.
 func (s *Store) prune(now int64) {
 	live := map[string][]string{}
+	var dead []string
 	for k, e := range s.m {
 		if e.Deleted {
 			if now-e.Ts > TombstoneAge.Milliseconds() {
 				delete(s.m, k)
+			} else {
+				dead = append(dead, k)
 			}
 		} else {
 			live[e.Kind] = append(live[e.Kind], k)
@@ -224,6 +227,12 @@ func (s *Store) prune(now int64) {
 		}
 		sort.Slice(keys, func(i, j int) bool { return s.m[keys[i]].Ts > s.m[keys[j]].Ts })
 		for _, k := range keys[max:] {
+			delete(s.m, k)
+		}
+	}
+	if maxDead := 2 * (MaxFollows + MaxBookmarks); len(dead) > maxDead {
+		sort.Slice(dead, func(i, j int) bool { return s.m[dead[i]].Ts > s.m[dead[j]].Ts })
+		for _, k := range dead[maxDead:] {
 			delete(s.m, k)
 		}
 	}

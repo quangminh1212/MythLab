@@ -407,6 +407,12 @@ export function createGitHubBackend(token: string, { owner = '', prefix = DEFAUL
       })();
       coverUrls.set(sha, p);
       p.catch(() => coverUrls.delete(sha));
+      // bounded: the oldest object URLs are dropped (the blob stays in IndexedDB and is re-wrapped on demand)
+      if (coverUrls.size > 150) {
+        const [old, op] = coverUrls.entries().next().value as [string, Promise<string>];
+        coverUrls.delete(old);
+        op.then((u) => setTimeout(() => URL.revokeObjectURL(u), 30_000), () => {});
+      }
     }
     return p;
   }

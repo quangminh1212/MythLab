@@ -71,7 +71,7 @@ const STORES: IdbStore[] = ['trees', 'blobs', 'meta'];
 /** Object stores that exist in the database; `secrets` is deliberately not part of the cache stores above. */
 const ALL_STORES = [...STORES, 'secrets'] as const;
 const DB_VERSION = 2;
-const CAP: Record<IdbStore, number> = { trees: 400, blobs: 300, meta: 5000 };
+const CAP: Record<IdbStore, number> = { trees: 20_000, blobs: 300, meta: 5000 };
 const ram: Record<IdbStore, Map<string, unknown>> = { trees: new Map(), blobs: new Map(), meta: new Map() };
 
 let dbp: Promise<IDBDatabase | null> | null = null;
@@ -85,8 +85,16 @@ function db(): Promise<IDBDatabase | null> {
         // v1 -> v2 only adds `secrets`; existing stores and their data are kept
         for (const s of ALL_STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s);
       };
+      let settled = false;
+      const fail = (): void => {
+        settled = true;
+        dbp = null; // retry on the next call
+        resolve(null);
+      };
       req.onsuccess = () => {
         const d = req.result;
+        if (settled) return d.close(); // a late success after an error/blocked: do not keep an unused connection
+        settled = true;
         // another tab upgrading or deleting the database must not be blocked by this connection
         d.onversionchange = () => {
           d.close();
@@ -94,8 +102,8 @@ function db(): Promise<IDBDatabase | null> {
         };
         resolve(d);
       };
-      req.onerror = () => resolve(null);
-      req.onblocked = () => resolve(null);
+      req.onerror = fail;
+      req.onblocked = fail;
     } catch {
       resolve(null);
     }

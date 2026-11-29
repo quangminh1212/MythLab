@@ -148,18 +148,20 @@ async function run(): Promise<void> {
   setTitle('');
   const el = o.outlet;
   let mod: ViewModule;
+  let t: ReturnType<typeof setTimeout> | undefined;
   try {
     const pending = loader();
     // show a skeleton only when the chunk is not instant
-    const t = setTimeout(() => {
+    t = setTimeout(() => {
       if (my === seq) o.onLoading?.(el, route);
     }, 120);
     mod = await pending;
-    clearTimeout(t);
   } catch (e) {
+    clearTimeout(t);
     if (my === seq) o.onError(el, e, route);
     return;
   }
+  clearTimeout(t);
   if (my !== seq) return;
   current.mod = mod;
   el.replaceChildren();

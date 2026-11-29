@@ -101,7 +101,8 @@ func (s *Server) apiAuth(w http.ResponseWriter, r *http.Request, route string, u
 			s.writeErr(w, r, http.StatusUnauthorized, "unauthorized", "chưa đăng nhập")
 			return
 		}
-		// data first: if it fails the session stays so the user can retry
+		// sessions first so a concurrent sync cannot recreate the data; on failure the user signs in again and retries
+		s.o.Auth.Sessions.DeleteUser(user.ID)
 		if s.o.Users != nil {
 			if err := s.o.Users.Delete(user.ID); err != nil {
 				s.o.Logf("[auth] không xoá được dữ liệu tài khoản: %v", err)
@@ -109,7 +110,6 @@ func (s *Server) apiAuth(w http.ResponseWriter, r *http.Request, route string, u
 				return
 			}
 		}
-		s.o.Auth.Sessions.DeleteUser(user.ID)
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusNoContent)
 	}

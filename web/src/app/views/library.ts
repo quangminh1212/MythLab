@@ -26,6 +26,7 @@ let root: HTMLElement | null = null;
 let route: Route | null = null;
 let source: Source | null = null;
 let seq = 0;
+let pending: { cancel(): void }[] = [];
 
 const SORTS: [StorySort, string][] = [
   ['name', 'Tên A-Z'],
@@ -79,10 +80,9 @@ function mountRepos(el: HTMLElement, s: Source, r: Route): void {
     </div>`,
   );
   const input = el.querySelector<HTMLInputElement>('#lib-q') as HTMLInputElement;
-  input.addEventListener(
-    'input',
-    debounce(() => setQuery({ q: input.value.trim() || null }), 150),
-  );
+  const onInput = debounce(() => setQuery({ q: input.value.trim() || null }), 150);
+  pending.push(onInput);
+  input.addEventListener('input', onInput);
   (el.querySelector('#lib-sort') as HTMLSelectElement).addEventListener('change', (e) => setQuery({ sort: (e.target as HTMLSelectElement).value === 'updated' ? 'updated' : null }));
   el.addEventListener('click', onClear);
 }
@@ -169,8 +169,10 @@ async function loadStories(): Promise<void> {
     // keep the search box (and its caret) while the user is typing in it
     const typing = document.activeElement?.id === 'lib-q';
     if (!typing) {
+      const focusId = bar.contains(document.activeElement) ? (document.activeElement as HTMLElement).id : '';
       render(bar, filtersBar(r, page));
       bindFilters(el);
+      if (focusId) bar.querySelector<HTMLElement>(`#${focusId}`)?.focus();
     } else {
       const chips = bar.querySelector('.chips');
       const fresh = document.createElement('div');
@@ -219,10 +221,9 @@ function bindFilters(el: HTMLElement): void {
   const input = el.querySelector<HTMLInputElement>('#lib-q');
   if (input && !input.dataset.bound) {
     input.dataset.bound = '1';
-    input.addEventListener(
-      'input',
-      debounce(() => setQuery({ q: input.value.trim() || null, n: null }), 200),
-    );
+    const onInput = debounce(() => setQuery({ q: input.value.trim() || null, n: null }), 200);
+    pending.push(onInput);
+    input.addEventListener('input', onInput);
   }
   el.querySelector<HTMLSelectElement>('#lib-sort')?.addEventListener('change', (e) => {
     const v = (e.target as HTMLSelectElement).value;
@@ -338,6 +339,8 @@ export function unmount(): void {
   root?.removeEventListener('click', onChip);
   root?.removeEventListener('click', onClear);
   seq++;
+  for (const d of pending) d.cancel();
+  pending = [];
   ctx = null;
   root = null;
   route = null;

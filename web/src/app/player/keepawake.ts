@@ -29,7 +29,7 @@ async function grab(): Promise<void> {
   if (!wl) return;
   try {
     const l = await wl.request('screen');
-    if (!active()) {
+    if (!active() || lock) {
       void l.release().catch(() => {});
       return;
     }

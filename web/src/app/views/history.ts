@@ -1,7 +1,7 @@
 /** Reading history: every story that was opened, newest first, with its chapter and percentage. */
 import type { Progress, Route, ViewContext } from '../core/contracts';
 import { cover, hydrateCovers } from '../core/covers';
-import { on } from '../core/events';
+import { debounce, on } from '../core/events';
 import { fmtNum, repoLabel, timeAgo } from '../core/format';
 import { html, render, type SafeHtml } from '../core/html';
 import { icon } from '../core/icons';
@@ -16,6 +16,7 @@ const PAGE = 30;
 let root: HTMLElement | null = null;
 let route: Route | null = null;
 let off: (() => void)[] = [];
+const redraw = debounce(() => draw(), 300);
 
 function row(p: Progress): SafeHtml {
   const pct = progress.percent(p);
@@ -73,7 +74,16 @@ async function onClick(e: Event): Promise<void> {
     const [source, ...rest] = (rm.dataset.remove as string).split('|');
     const key = rest.join('|');
     const old = progress.get(source as string, key);
+    const at = Array.from(root?.querySelectorAll('[data-remove]') || []).indexOf(rm);
     library.removeHistory(source as string, key);
+    redraw.cancel();
+    draw();
+    const left = root?.querySelectorAll<HTMLElement>('[data-remove]');
+    const next = left?.length ? left[Math.min(Math.max(at, 0), left.length - 1)] : root?.querySelector<HTMLElement>('.page-title');
+    if (next) {
+      if (!left?.length) next.tabIndex = -1;
+      next.focus();
+    }
     toast({
       message: `Đã xoá “${old?.name || key}” khỏi lịch sử.`,
       action: old ? { label: 'Hoàn tác', run: () => void progress.update(old, { now: true }) } : undefined,
@@ -107,7 +117,7 @@ export function mount(el: HTMLElement, r: Route, ctx: ViewContext): void {
   setCrumbs([{ label: 'Lịch sử đọc' }]);
   draw();
   el.addEventListener('click', click);
-  off = [on('progress', draw)];
+  off = [on('progress', redraw)];
 }
 
 export function update(r: Route): void {
@@ -117,6 +127,7 @@ export function update(r: Route): void {
 
 export function unmount(): void {
   root?.removeEventListener('click', click);
+  redraw.cancel();
   for (const f of off) f();
   off = [];
   root = null;

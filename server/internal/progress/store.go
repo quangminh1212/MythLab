@@ -269,11 +269,13 @@ func sameEntry(a, b Entry) bool {
 
 // prune drops old tombstones and the oldest live entries over the cap.
 func (s *Store) prune(now int64) {
-	var live []string
+	var live, dead []string
 	for id, e := range s.m {
 		if e.Deleted {
 			if now-e.Ts > TombstoneAge.Milliseconds() {
 				delete(s.m, id)
+			} else {
+				dead = append(dead, id)
 			}
 		} else {
 			live = append(live, id)
@@ -282,6 +284,12 @@ func (s *Store) prune(now int64) {
 	if len(live) > MaxEntries {
 		sort.Slice(live, func(i, j int) bool { return s.m[live[i]].Ts > s.m[live[j]].Ts })
 		for _, id := range live[MaxEntries:] {
+			delete(s.m, id)
+		}
+	}
+	if len(dead) > 2*MaxEntries {
+		sort.Slice(dead, func(i, j int) bool { return s.m[dead[i]].Ts > s.m[dead[j]].Ts })
+		for _, id := range dead[2*MaxEntries:] {
 			delete(s.m, id)
 		}
 	}

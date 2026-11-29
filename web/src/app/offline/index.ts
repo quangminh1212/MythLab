@@ -44,6 +44,22 @@ export function jsonEntry(value: unknown, now = Date.now()): Response {
 }
 
 /** Size of a stored entry in bytes: the recorded size, the Content-Length, else the body itself. */
+const SCAN_PARALLEL = 16;
+
+/** Runs `fn` over `items` with at most `limit` calls in flight; results keep the input order. */
+async function mapBounded<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
 export async function entrySize(res: Response): Promise<number> {
   const n = Number(res.headers.get(HDR_SIZE) || res.headers.get('content-length'));
   if (Number.isFinite(n) && n > 0) return n;
@@ -96,6 +112,7 @@ async function list(): Promise<DownloadedStory[]> {
     const sc = scope();
     const by = new Map<string, DownloadedStory>();
     const reqs = await cache.keys();
+    const chapters: { st: DownloadedStory; req: Request }[] = [];
     for (const req of reqs) {
       const id = parseChapterKey(sc, req.url);
       if (!id) continue;
@@ -103,9 +120,13 @@ async function list(): Promise<DownloadedStory[]> {
       let st = by.get(k);
       if (!st) by.set(k, (st = { source: id.source, key: id.key, name: id.key.split('/').pop() || id.key, total: 0, ts: 0, chapters: 0, bytes: 0 }));
       st.chapters++;
-      const res = await cache.match(req);
-      if (res) st.bytes += await entrySize(res);
+      chapters.push({ st, req });
     }
+    const sizes = await mapBounded(chapters, SCAN_PARALLEL, async ({ req }) => {
+      const res = await cache.match(req);
+      return res ? entrySize(res) : 0;
+    });
+    chapters.forEach(({ st }, i) => (st.bytes += sizes[i] as number));
     for (const req of reqs) {
       const id = parseStoryMetaKey(sc, req.url);
       const st = id && by.get(sKey(id.source, id.key));
@@ -439,12 +460,11 @@ const LAYERS: { id: Exclude<LayerId, 'idb'>; label: string; match: (name: string
 async function cacheStats(name: string): Promise<{ entries: number; bytes: number }> {
   const cache = await caches.open(name);
   const reqs = await cache.keys();
-  let bytes = 0;
-  for (const req of reqs) {
+  const sizes = await mapBounded(reqs, SCAN_PARALLEL, async (req) => {
     const res = await cache.match(req);
-    if (res) bytes += await entrySize(res);
-  }
-  return { entries: reqs.length, bytes };
+    return res ? entrySize(res) : 0;
+  });
+  return { entries: reqs.length, bytes: sizes.reduce((a, b) => a + b, 0) };
 }
 
 /** What every cache layer holds right now. */

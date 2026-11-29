@@ -22,7 +22,7 @@ import { currentRoute, href, navigate } from '../core/router';
 import { S, settings, type TtsEngine } from '../core/settings';
 import { toast } from '../core/ui';
 import { isPlaybackSignal } from './fallback';
-import { lookaheadChunks, clipHolding, clipRate, effectiveEngine, forgetClips, Interrupted, localEngine, pauseHeld, playsClips, prefetch, resumeHeld, settleEngine, speak, stopAll, Stopped } from './engines';
+import { lookaheadChunks, clipHolding, clipRate, effectiveEngine, forgetClips, Interrupted, localEngine, pauseHeld, releaseHold, playsClips, prefetchAhead, resumeHeld, settleEngine, speak, stopAll, Stopped } from './engines';
 import { Declined, ensureVoice, onVoiceProgress, voiceProgress } from './autovoice';
 import { piperReady, refreshPiper } from './piper';
 import { keepAwake } from './keepawake';
@@ -115,8 +115,14 @@ function setState(patch: Partial<PlayerState>): void {
   changes.emit();
 }
 
+/** Piper voice whose download failed while the device voice reads: not retried on every chunk. */
+let voiceFailed = '';
+if (typeof window !== 'undefined') window.addEventListener('online', () => (voiceFailed = ''));
+
 function currentEngine(): TtsEngine | null {
-  return effectiveEngine();
+  const e = effectiveEngine();
+  if (e === 'piper' && voiceFailed && voiceFailed === S.piperVoice && !piperReady()) return localEngine() ?? e;
+  return e;
 }
 
 function rebuild(s: Session, para: number): void {
@@ -222,6 +228,7 @@ async function waitForVoice(s: Session, c: Chunk, my: number): Promise<boolean> 
       return false;
     }
     if (localEngine()) {
+      voiceFailed = S.piperVoice;
       toast('Chưa tải được giọng đọc — dùng giọng của máy');
       return true;
     }
@@ -270,7 +277,7 @@ async function run(ci: number, si = 0): Promise<void> {
     // after the current chunk has asked for its own clip, so the worker never makes the look-ahead first
     const ahead = lookaheadChunks(s.chunks, s.ci);
     setTimeout(() => {
-      if (my === gen) for (const nx of ahead) prefetch(engine, nx);
+      if (my === gen) prefetchAhead(engine, ahead);
     }, 0);
     try {
       await speakWithFallback(engine, s, c, si, my);
@@ -526,6 +533,7 @@ function stop(): void {
   gen++;
   clearTimers();
   stopAll();
+  releaseHold();
   forgetClips();
   held = false;
   ses = null;
@@ -687,7 +695,23 @@ function respeak(rebuildChunks: boolean): void {
   }
 }
 
+const TTS_KEYS = ['engine', 'nativeVoice', 'piperVoice', 'ttsClean', 'readTitle', 'rate', 'pitch'] as const;
+const ttsSnap = (): Record<string, unknown> => Object.fromEntries(TTS_KEYS.map((k) => [k, S[k]]));
+let snap = ttsSnap();
+
+// a bulk change (key null: patch, reset, another tab) only acts on the speech settings that really changed
 settings.onChange((key) => {
+  const was = snap;
+  snap = ttsSnap();
+  if (key !== null) return onSetting(key);
+  const diff = (k: string): boolean => was[k] !== snap[k];
+  if (diff('rate')) onSetting('rate');
+  if (diff('pitch')) onSetting('pitch');
+  if (diff('engine') || diff('nativeVoice') || diff('piperVoice')) onSetting('engine');
+  else if (diff('ttsClean') || diff('readTitle')) onSetting('ttsClean');
+});
+
+function onSetting(key: string | null): void {
   if (state.status === 'idle') return;
   if (key === 'rate') {
     clipRate(S.rate);
@@ -710,7 +734,7 @@ settings.onChange((key) => {
     forgetClips();
     respeak(true);
   } else if (key === 'ttsClean' || key === 'readTitle') respeak(true);
-});
+}
 
 // ---------------------------------------------------------------- public face
 

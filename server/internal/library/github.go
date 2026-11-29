@@ -793,34 +793,63 @@ func (p *GitHubProvider) listRepo(ctx context.Context, r Repo) ([]StoryItem, boo
 	if err != nil {
 		return nil, false, err
 	}
-	out := make([]StoryItem, 0, len(s.Stories))
+	out := make([]StoryItem, len(s.Stories))
 	found := map[string]*diskSummary{}
 	stale := s.stale
-	for _, st := range s.Stories {
+	var todo []int
+	for i, st := range s.Stories {
 		switch {
 		case st.Sum != nil:
-			out = append(out, p.item(r.Repo, st, st.Sum.Summary))
+			out[i] = p.item(r.Repo, st, st.Sum.Summary)
 		case st.Info == "":
-			out = append(out, p.item(r.Repo, st, InfoSummary(nil, st.Story)))
+			out[i] = p.item(r.Repo, st, InfoSummary(nil, st.Story))
 		default:
-			if err := ctx.Err(); err != nil {
-				p.storeSums(r.Repo, s.Sha, found)
-				return nil, false, err
-			}
-			b, err := p.blob(ctx, r.Repo, st.Info, ghBlobLimit)
-			if err != nil {
-				if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-					p.storeSums(r.Repo, s.Sha, found)
-					return nil, false, err
-				}
-				stale = true // listed by folder name until info.json can be read
-				out = append(out, p.item(r.Repo, st, InfoSummary(nil, st.Story)))
-				continue
-			}
-			d := newDiskSummary(b, st.Story)
-			found[st.Story] = d
-			out = append(out, p.item(r.Repo, st, d.Summary))
+			todo = append(todo, i)
 		}
+	}
+	var (
+		mu     sync.Mutex
+		wg     sync.WaitGroup
+		ctxErr error
+	)
+	jobs := make(chan int)
+	for w := 0; w < 8 && w < len(todo); w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range jobs {
+				st := s.Stories[i]
+				b, err := p.blob(ctx, r.Repo, st.Info, ghBlobLimit)
+				mu.Lock()
+				switch {
+				case err == nil:
+					d := newDiskSummary(b, st.Story)
+					found[st.Story] = d
+					out[i] = p.item(r.Repo, st, d.Summary)
+				case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
+					ctxErr = err
+				default:
+					stale = true // listed by folder name until info.json can be read
+					out[i] = p.item(r.Repo, st, InfoSummary(nil, st.Story))
+				}
+				mu.Unlock()
+			}
+		}()
+	}
+	for _, i := range todo {
+		if ctx.Err() != nil {
+			break
+		}
+		jobs <- i
+	}
+	close(jobs)
+	wg.Wait()
+	if err := ctx.Err(); err != nil {
+		ctxErr = err
+	}
+	if ctxErr != nil {
+		p.storeSums(r.Repo, s.Sha, found)
+		return nil, false, ctxErr
 	}
 	p.storeSums(r.Repo, s.Sha, found)
 	return out, stale, nil

@@ -106,8 +106,8 @@ export function mountSource(el: HTMLElement): () => void {
         </div>
         <div class="ss-actions">
           <button type="button" class="btn" id="ss-export">${icon('download')}<span>Xuất ra tệp</span></button>
-          <label class="btn" for="ss-import-file" id="ss-import-btn" tabindex="-1">Nhập từ tệp…</label>
-          <input id="ss-import-file" class="sr-only" type="file" accept="application/json,.json" />
+          <button type="button" class="btn" id="ss-import-btn">Nhập từ tệp…</button>
+          <input id="ss-import-file" class="sr-only" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true" />
         </div>
         <div class="ss-import" id="ss-export-manual" hidden></div>
         <div class="ss-actions"><button type="button" class="btn" id="ss-paste-toggle">Dán nội dung sao lưu…</button></div>
@@ -360,6 +360,7 @@ export function mountSource(el: HTMLElement): () => void {
     pending = b;
   }
   let pending: Backup | null = null;
+  $('#ss-import-btn').addEventListener('click', () => fileIn.click());
   fileIn.addEventListener('change', () => {
     const f = fileIn.files?.[0];
     fileIn.value = '';

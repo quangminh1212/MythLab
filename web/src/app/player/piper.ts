@@ -467,6 +467,8 @@ function load(v: PiperVoice): Promise<void> {
     const kind = v.kokoro ? (v.kokoro.voices ? 'kokoro-web' : 'kokoro') : 'piper';
     if (worker && workerKind !== kind) {
       // the other engine's worker: stop it (fail() would also forget this load in progress)
+      for (const p of pending.values()) p.reject(new Error('stopped'));
+      pending.clear();
       worker.terminate();
       worker = null;
       loaded = '';

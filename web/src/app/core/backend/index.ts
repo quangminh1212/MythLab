@@ -63,8 +63,13 @@ function readGhSource(): GitHubOptions {
   return o;
 }
 
+let gen = 0;
 async function select(): Promise<BackendKind> {
+  const my = ++gen;
   impl = null;
+  const set = (i: ServerBackend | GitHubBackend): void => {
+    if (my === gen) impl = i; // an older select() finishing late must not overwrite the newer choice
+  };
   await initSecret(); // the token is decrypted into memory before it is read below
   if (isNative()) {
     const cur = readServer();
@@ -75,7 +80,7 @@ async function select(): Promise<BackendKind> {
     const same = createServerBackend('', '');
     const p = await same.ping(5000);
     if (p && p.app === 'mythlab') {
-      impl = same;
+      set(same);
       return 'server';
     }
   }
@@ -84,22 +89,22 @@ async function select(): Promise<BackendKind> {
     const remote = createServerBackend(cfg.url, cfg.key || '');
     const p = await remote.ping(6000);
     if (p && p.app === 'mythlab') {
-      impl = remote;
+      set(remote);
       return 'server';
     }
   }
   const token = peekToken();
   if (token) {
-    impl = createGitHubBackend(token, readGhSource());
+    set(createGitHubBackend(token, readGhSource()));
     return 'github';
   }
   // a configured but unreachable server is still the user's choice: keep it so errors say "không kết nối được"
   if (cfg) {
-    impl = createServerBackend(cfg.url, cfg.key || '');
+    set(createServerBackend(cfg.url, cfg.key || ''));
     return 'server';
   }
   // nothing configured: use the MythLab server (it holds the GitHub source and access settings), no setup screen
-  impl = createServerBackend(NATIVE_SERVER_URL, '');
+  set(createServerBackend(NATIVE_SERVER_URL, ''));
   return 'server';
 }
 

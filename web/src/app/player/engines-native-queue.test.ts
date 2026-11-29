@@ -85,6 +85,16 @@ describe('native engine queues utterances in the speech service', () => {
     await pb;
   });
 
+  it('with several look-ahead chunks only the very next one is queued behind the current one', async () => {
+    const { e, calls } = await setup();
+    const a = chunk('A một.');
+    const [b, c, d] = [chunk('B một.'), chunk('C một.'), chunk('D một.')];
+    e.prefetchAhead('native', [b, c, d]);
+    void e.speak('native', a, { from: 0, rate: 1, pitch: 1, onSent() {} }).catch(() => {});
+    await tick();
+    expect(calls.map((x) => x.text)).toEqual(['A một.', 'B một.']);
+  });
+
   it('a changed speed does not adopt the queue: it is flushed and spoken again', async () => {
     const { e, calls, stop } = await setup();
     const a = chunk('A một.');

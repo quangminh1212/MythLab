@@ -77,6 +77,9 @@ function downloadSection(): SafeHtml {
 export function mountApp(el: HTMLElement): () => void {
   let alive = true;
   let installed = '';
+  // the help section is rendered once so progress ticks do not collapse its open items
+  render(el, html`<div data-up-top></div><div data-up-help>${helpSection()}</div>`);
+  const top = el.querySelector<HTMLElement>('[data-up-top]') as HTMLElement;
 
   const paint = (): void => {
     if (!alive) return;
@@ -94,7 +97,7 @@ export function mountApp(el: HTMLElement): () => void {
         <p class="hint">Bản mới được tải từ máy chủ MythLab và cài đè lên bản hiện tại; truyện đã tải, lịch sử đọc và cài đặt vẫn được giữ.</p>
       </section>`
       : html``;
-    render(el, html`${appUpdate.available() ? '' : downloadSection()}${update}${helpSection()}`);
+    render(top, html`${appUpdate.available() ? '' : downloadSection()}${update}`);
   };
 
   const onClick = (e: Event): void => {

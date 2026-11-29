@@ -148,7 +148,10 @@ export function openDownloadDialog(o: DownloadDialogOptions): DialogHandle | nul
       case 'start': {
         const r = range();
         setRange(r.from, r.to);
-        follow(offline.startJob(o.source, o.key, { chapters: o.chapters, name: o.name, total: count, from: r.from, to: r.to }));
+        const started = offline.startJob(o.source, o.key, { chapters: o.chapters, name: o.name, total: count, from: r.from, to: r.to });
+        // refused (another story is downloading): the toast says why, leave the dialog as it is
+        if (started.state === 'cancelled') break;
+        follow(started);
         btn('pause').focus();
         break;
       }

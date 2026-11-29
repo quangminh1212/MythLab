@@ -15,10 +15,12 @@ import (
 )
 
 const (
-	localScanTTL  = 3 * time.Second
-	maxInfoBytes  = 8 << 20
-	maxLocalCover = 12 << 20
-	maxChapterLen = 32 << 20
+	localScanTTL = 3 * time.Second
+	// unknown keys force a rescan, but no more often than this
+	localForcedScanGap = time.Second
+	maxInfoBytes       = 8 << 20
+	maxLocalCover      = 12 << 20
+	maxChapterLen      = 32 << 20
 )
 
 var localSkip = map[string]bool{"reader": true, "apk": true, "node_modules": true}
@@ -94,8 +96,11 @@ func looksLikeStory(dir string) bool {
 func (p *LocalProvider) scan(force bool) []localStory {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if !force && p.byKey != nil && time.Since(p.scanAt) < localScanTTL {
-		return p.stories
+	if p.byKey != nil {
+		age := time.Since(p.scanAt)
+		if (!force && age < localScanTTL) || (force && age >= 0 && age < localForcedScanGap) {
+			return p.stories
+		}
 	}
 	var out []localStory
 	top, _ := os.ReadDir(p.root)
