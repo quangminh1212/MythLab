@@ -37,6 +37,10 @@ const P: Record<string, string> = {
   wifiOff: '<path d="M3 3l18 18"/><path d="M5 12.500a10 10 0 0 1 4-2.600M19 12.500a10 10 0 0 0-5-3"/><path d="M8.500 16a5 5 0 0 1 7 0"/><path d="M12 19.500v.5"/>',
   external: '<path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v5H5V6h5"/>',
   list: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><path d="M7.500 11h.01M10 7.500h.01M14.500 7.500h.01"/>',
+  type: '<path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
+  layout: '<rect x="4" y="4" width="16" height="16" rx="2.500"/><path d="M4 10h16M10 10v10"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',
 };
 
 export type IconName = keyof typeof P;

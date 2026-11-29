@@ -10,7 +10,7 @@
 import type { SettingsPanelApi, SettingsTab } from '../core/contracts';
 import { fonts, type FontInfo } from '../core/fonts';
 import { html, render, type SafeHtml } from '../core/html';
-import { icon } from '../core/icons';
+import { icon, type IconName } from '../core/icons';
 import { activePreset, CUSTOM_PRESET_ID, CUSTOM_PRESET_LABEL, isDark, onChange, presets, RANGE, S, patch, reset, set, type Preset } from '../core/settings';
 import { confirmDialog, openDialog, toast, type DialogHandle } from '../core/ui';
 import { ACCENTS, THEMES } from '../core/themes';
@@ -35,6 +35,16 @@ export const TABS: TabDef[] = [
   { id: 'account', label: 'Tài khoản' },
   { id: 'app', label: 'Ứng dụng' },
 ];
+
+const GROUP_ICON: Record<SettingsTab, IconName> = {
+  theme: 'palette',
+  font: 'type',
+  layout: 'layout',
+  voice: 'headphones',
+  source: 'server',
+  account: 'user',
+  app: 'phone',
+};
 
 /** The tabs to show: "Tài khoản" only when the server offers Google sign-in (or a session exists). "Ứng dụng" (help, feedback, and updates on Android) is always there. */
 export const visibleTabs = (): TabDef[] =>
@@ -308,7 +318,7 @@ function open(tab?: SettingsTab): void {
       <div class="ss-menu" role="group" aria-label="Nhóm cài đặt">
         ${shown.map(
           (t) => html`<div class="ss-group" data-group="${t.id}">
-            <h3 class="ss-group-h"><button type="button" class="ss-group-btn" id="ss-tab-${t.id}" aria-expanded="false" aria-controls="ss-pane-${t.id}" data-tab="${t.id}"><span class="ss-g-name">${t.label}</span><span class="ss-g-sum" data-sum="${t.id}">${groupSummary(t.id)}</span><span class="ss-g-chev" aria-hidden="true">${icon('down')}</span></button></h3>
+            <h3 class="ss-group-h"><button type="button" class="ss-group-btn" id="ss-tab-${t.id}" aria-expanded="false" aria-controls="ss-pane-${t.id}" data-tab="${t.id}"><span class="ss-g-ic" aria-hidden="true">${icon(GROUP_ICON[t.id])}</span><span class="ss-g-name">${t.label}</span><span class="ss-g-sum" data-sum="${t.id}">${groupSummary(t.id)}</span><span class="ss-g-chev" aria-hidden="true">${icon('down')}</span></button></h3>
             <section class="ss-pane" role="region" id="ss-pane-${t.id}" aria-labelledby="ss-tab-${t.id}" hidden>${t.id === 'theme' ? themeTab() : t.id === 'font' ? fontTab() : t.id === 'layout' ? layoutTab() : t.id === 'voice' ? voiceTab() : ''}</section>
           </div>`,
         )}
