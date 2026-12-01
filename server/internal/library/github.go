@@ -103,6 +103,12 @@ func (p *GitHubProvider) names() (name, detail string) {
 	if p.fixedName != "" {
 		return p.fixedName, ""
 	}
+	switch {
+	case strings.HasPrefix(p.prefix, "Done"):
+		return "Truyện hoàn thành", ""
+	case strings.HasPrefix(p.prefix, "Continu"):
+		return "Truyện chưa hoàn thành", ""
+	}
 	return "Kho truyện", ""
 }
 
