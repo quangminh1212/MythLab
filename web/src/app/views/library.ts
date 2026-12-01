@@ -9,14 +9,15 @@ import type { Route, Source, ViewContext } from '../core/contracts';
 import { hydrateCovers } from '../core/covers';
 import { data, isAbort, type StoryPage, type StorySort } from '../core/data';
 import { debounce } from '../core/events';
-import { fmtNum, matchTokens, normKey, repoLabel, sKey, tokens, viCompare } from '../core/format';
+import { fmtNum, matchTokens, normKey, repoLabel, sKey, tokens } from '../core/format';
 import { html, render, type SafeHtml } from '../core/html';
 import { icon } from '../core/icons';
 import { progress } from '../core/progress';
 import { href, setQuery } from '../core/router';
 import { announce, showError, skeleton, stateView } from '../core/ui';
 import { setCrumbs } from '../shell';
-import { pageHead, repoTile, storyCard } from './cards';
+import { groupRepos, sortRepos } from '../core/repos';
+import { pageHead, repoTile, sectionHead, storyCard } from './cards';
 
 const PAGE = 48;
 const TAG_CHIPS = 14;
@@ -43,7 +44,6 @@ function repoGrid(s: Source, r: Route): SafeHtml {
   const q = r.query.q || '';
   const toks = tokens(q);
   let list = (s.repos || []).filter((x) => !toks.length || matchTokens(normKey(repoLabel(x.repo) + ' ' + x.repo), toks));
-  list = [...list].sort((a, b) => viCompare(repoLabel(a.repo), repoLabel(b.repo)));
   if (!list.length) {
     return stateView({
       title: q ? `Không có kho nào khớp “${q}”` : 'Nguồn này chưa có kho truyện nào',
@@ -51,7 +51,15 @@ function repoGrid(s: Source, r: Route): SafeHtml {
       actions: q ? html`<button type="button" class="btn" data-clear>Xoá bộ lọc</button>` : undefined,
     });
   }
-  return html`<div class="tiles tiles-all">${list.map((x) => repoTile(s.id, x))}</div>`;
+  if (toks.length) return html`<div class="tiles tiles-all">${sortRepos(list, q).map((x) => repoTile(s.id, x))}</div>`;
+  const recent = new Map<string, number>();
+  for (const p of progress.all()) if (p.source === s.id && p.group && p.ts > (recent.get(p.group) || 0)) recent.set(p.group, p.ts);
+  return html`${groupRepos(list, recent).map(
+    (g) => html`<section class="repo-group" aria-label="${g.title}">
+      ${sectionHead({ id: 'rg-' + normKey(g.title).replace(/\W+/g, '-'), title: g.title, count: g.repos.length })}
+      <div class="tiles tiles-all">${g.repos.map((x) => repoTile(s.id, x))}</div>
+    </section>`,
+  )}`;
 }
 
 function mountRepos(el: HTMLElement, s: Source, r: Route): void {

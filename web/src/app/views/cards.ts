@@ -2,6 +2,7 @@
 import type { Progress, RepoInfo, StorySummary } from '../core/contracts';
 import { cover, type CoverStory } from '../core/covers';
 import { fmtNum, repoLabel } from '../core/format';
+import { REPO_STATUS_LABEL, repoStatus } from '../core/repos';
 import { html, type SafeHtml } from '../core/html';
 import { icon } from '../core/icons';
 import { progress } from '../core/progress';
@@ -47,7 +48,7 @@ export function continueCard(p: Progress): SafeHtml {
 export function repoTile(source: string, r: RepoInfo): SafeHtml {
   return html`<a class="tile" href="${href.lib(source, r.repo)}" title="${r.repo}">
     <span class="tile-ic">${icon('folder')}</span>
-    <span class="tile-body"><span class="tile-title">${repoLabel(r.repo)}</span></span>
+    <span class="tile-body"><span class="tile-title">${repoLabel(r.repo)}</span>${repoStatus(r.repo) ? html`<span class="card-meta">${REPO_STATUS_LABEL[repoStatus(r.repo)]}</span>` : ''}</span>
   </a>`;
 }
 

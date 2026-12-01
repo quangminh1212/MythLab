@@ -25,7 +25,7 @@ describe('format', () => {
   });
 
   it('labels repositories without the technical prefix', () => {
-    expect(repoLabel('Done_CoTich')).toBe('Co Tich');
+    expect(repoLabel('Done_CoTich')).toBe('Cổ Tích');
     expect(repoLabel('Done_Tien_Hiep')).toBe('Tien Hiep');
     expect(repoLabel('Done_')).toBe('Done_');
     expect(repoLabel('KhoTruyen')).toBe('Kho Truyen');

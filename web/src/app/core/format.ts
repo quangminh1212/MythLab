@@ -82,12 +82,7 @@ export function chapterTitle(ch: ChapterLike): string {
   return i < 0 ? '' : l.slice(i + 2);
 }
 
-/** Repository name for display: "Done_CoTich" → "Co Tich". */
-export function repoLabel(repo: string, prefixes = 'Done_,Continue_,Continune_'): string {
-  const pf = prefixes.split(',').find((p) => p && repo.startsWith(p));
-  const s = pf ? repo.slice(pf.length) : repo;
-  return s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').trim() || repo;
-}
+export { repoLabel } from './repos';
 
 const rtf = typeof Intl !== 'undefined' && 'RelativeTimeFormat' in Intl ? new Intl.RelativeTimeFormat('vi', { numeric: 'auto' }) : null;
 /** "5 phút trước", "hôm qua", or a short date for anything older than a month. */

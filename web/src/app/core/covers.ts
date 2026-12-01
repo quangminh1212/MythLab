@@ -4,7 +4,7 @@
  */
 import { backend } from './backend/index';
 import type { CoverRef } from './backend/types';
-import { hashHue, normTxt } from './format';
+import { hashHue, normTxt, repoLabel } from './format';
 import { esc, html, raw, type SafeHtml } from './html';
 
 const MOTIFS: [RegExp, string][] = [
@@ -74,7 +74,7 @@ export const coverHue = (st: { name: string; folder?: string }): number => hashH
 export function genCover(st: CoverStory, mark = 'MythLab'): SafeHtml {
   const name = st.name || st.folder || '';
   const h = coverHue(st);
-  const group = (st.group || st.repo || '').replace(/^Done_/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+  const group = repoLabel(st.group || st.repo || '');
   const topic = normTxt([...(st.genres || []), ...(st.tags || []).slice(0, 4), group].join(' | '));
   const motif = MOTIFS.find(([re]) => re.test(topic))?.[1] ?? DEF_MOTIF;
   const { fs, lines } = wrapTitle(name);

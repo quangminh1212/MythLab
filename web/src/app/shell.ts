@@ -6,6 +6,7 @@ import type { Route, SettingsTab, Source } from './core/contracts';
 import { data, isAbort } from './core/data';
 import { debounce, on } from './core/events';
 import { fmtNum, matchTokens, normKey, repoLabel, tokens } from './core/format';
+import { repoStatus, sortRepos } from './core/repos';
 import { $, $$, html, render, type SafeHtml } from './core/html';
 import { icon } from './core/icons';
 import { currentRoute, href, navigate } from './core/router';
@@ -71,13 +72,13 @@ const REPO_CAP = 80;
 function repoItems(s: Source, filter: string): SafeHtml {
   const toks = tokens(filter);
   const route = currentRoute();
-  const all = s.repos || [];
+  const all = sortRepos(s.repos || [], filter);
   const list = toks.length ? all.filter((r) => matchTokens(normKey(repoLabel(r.repo) + ' ' + r.repo), toks)) : all;
   if (!list.length) return html`<li class="nav-empty">Không có kho nào khớp.</li>`;
   const shown = list.slice(0, REPO_CAP);
   return html`${shown.map((r) => {
     const cur = route.view === 'lib' && route.source === s.id && route.repo === r.repo;
-    return html`<li><a class="nav-sub" href="${href.lib(s.id, r.repo)}" ${cur ? html`aria-current="page"` : ''}><span class="nav-text">${repoLabel(r.repo)}</span></a></li>`;
+    return html`<li><a class="nav-sub" href="${href.lib(s.id, r.repo)}" ${cur ? html`aria-current="page"` : ''}><span class="nav-text">${repoLabel(r.repo)}${repoStatus(r.repo) === 'ongoing' ? ' · đang ra' : ''}</span></a></li>`;
   })}${list.length > shown.length ? html`<li class="nav-empty">Còn ${fmtNum(list.length - shown.length)} kho khác, hãy gõ để lọc.</li>` : ''}`;
 }
 
