@@ -80,7 +80,7 @@ lưu riêng, không chung với cửa sổ WebView2.
 | Giao diện | nhúng trong exe |
 | `config.json` | cạnh exe nếu có; không thì `reader\config.json` gần nhất tính từ thư mục hiện hành trở lên (khi chạy trong repo); không thì `%APPDATA%\MythLab\config.json` |
 | Thư viện local mặc định | `%APPDATA%\MythLab\library` (đường dẫn tương đối trong config tính từ thư mục chứa config) |
-| Cache GitHub, bìa | `%LOCALAPPDATA%\MythLab\cache` (chạy trong repo: `reader\.cache`) |
+| Cache kho truyện, bìa | `%LOCALAPPDATA%\MythLab\cache` (chạy trong repo: `reader\.cache`) |
 | Dữ liệu WebView2 (localStorage, IndexedDB) | `%LOCALAPPDATA%\MythLab\webview` |
 | Kích thước cửa sổ | `%APPDATA%\MythLab\window.json` (`width`, `height` theo 96 DPI; thêm `maximized` khi đang phóng to) |
 | Log | `%LOCALAPPDATA%\MythLab\desktop.log` (quá 4 MB thì chuyển sang `desktop.log.1`) |
@@ -88,5 +88,5 @@ lưu riêng, không chung với cửa sổ WebView2.
 Với `--data-dir DIR`, ba mục cuối nằm ngay trong `DIR` (`DIR\webview`, `DIR\window.json`, `DIR\desktop.log`) và bản
 chạy đó được coi là một ứng dụng riêng, không đụng tới hồ sơ thật. Config và cache vẫn theo `--config`/`--cache`.
 
-Repo GitHub `Done_*` đọc bằng `GITHUB_TOKEN`/`GH_TOKEN` hoặc `gh auth token` như server thường.
+Kho truyện từ xa đọc bằng token cấu hình trong môi trường (hoặc CLI đăng nhập) như server thường.
 

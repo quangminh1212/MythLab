@@ -2,7 +2,7 @@
  * Home: continue reading first, then followed stories, then one section per source (at most 12 items each with
  * a "Xem tất cả" link). Never more than a few hundred DOM nodes, whatever the size of the library.
  */
-import { backend } from '../core/backend/index';
+import { isRepoSource } from '../core/backend/index';
 import type { Route, Source, ViewContext } from '../core/contracts';
 import { hydrateCovers } from '../core/covers';
 import { data, isAbort } from '../core/data';
@@ -81,14 +81,14 @@ function hero(first: boolean): SafeHtml {
 
 function sourceSection(s: Source, i: number): SafeHtml {
   const id = `h-src-${i}`;
-  if (s.kind === 'github' && s.repos) {
-    const repos = [...s.repos].sort((a, b) => String(b.pushed_at || '').localeCompare(String(a.pushed_at || '')));
+  if (isRepoSource(s) && s.repos) {
+    const repos = [...s.repos];
     const newest = repos[0];
     return html`${newest
         ? html`<section class="section" aria-labelledby="${id}-new">
             ${sectionHead({
               id: `${id}-new`,
-              title: `Mới cập nhật: ${repoLabel(newest.repo)}`,
+              title: repoLabel(newest.repo),
               more: { href: href.lib(s.id, newest.repo), aria: `Xem tất cả truyện trong ${repoLabel(newest.repo)}` },
             })}
             <div class="shelf" data-shelf="${s.id}" data-repo="${newest.repo}">${skeleton.cards(6, 'shelf-sk')}</div>
@@ -207,7 +207,7 @@ export async function mount(el: HTMLElement, _route: Route, ctx: ViewContext): P
             <div class="state-ic">${icon('inbox')}</div>
             <h2 class="state-title">Chưa có nguồn truyện nào sẵn sàng</h2>
             <p class="state-msg">
-              ${backend.kind === 'github' ? 'Tài khoản GitHub này chưa có kho truyện phù hợp.' : 'Máy chủ chưa tìm thấy thư mục truyện nào.'} Bạn có thể đổi nguồn truyện
+              Máy chủ chưa tìm thấy thư mục truyện nào. Bạn có thể đổi nguồn truyện
               trong phần Cài đặt.
             </p>
             <div class="state-actions"><button type="button" class="btn btn-primary" data-settings>${icon('settings')}<span>Mở Cài đặt</span></button></div>

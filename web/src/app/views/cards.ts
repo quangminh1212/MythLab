@@ -1,7 +1,7 @@
 /** Markup shared by the browse views: story cards, continue-reading cards, repository tiles, section heads. */
 import type { Progress, RepoInfo, StorySummary } from '../core/contracts';
 import { cover, type CoverStory } from '../core/covers';
-import { fmtDate, fmtNum, repoLabel } from '../core/format';
+import { fmtNum, repoLabel } from '../core/format';
 import { html, type SafeHtml } from '../core/html';
 import { icon } from '../core/icons';
 import { progress } from '../core/progress';
@@ -43,12 +43,11 @@ export function continueCard(p: Progress): SafeHtml {
   </a>`;
 }
 
-/** A repository (a genre folder of a GitHub source). */
+/** A repository (a genre folder of a remote source). */
 export function repoTile(source: string, r: RepoInfo): SafeHtml {
-  const d = fmtDate(r.pushed_at);
   return html`<a class="tile" href="${href.lib(source, r.repo)}" title="${r.repo}">
     <span class="tile-ic">${icon('folder')}</span>
-    <span class="tile-body"><span class="tile-title">${repoLabel(r.repo)}</span>${d ? html`<span class="tile-meta">Cập nhật ${d}</span>` : ''}</span>
+    <span class="tile-body"><span class="tile-title">${repoLabel(r.repo)}</span></span>
   </a>`;
 }
 

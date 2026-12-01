@@ -135,7 +135,7 @@ func New(o Options) (*App, error) {
 		providers = append(providers, library.NewLocalProvider("local"+strconv.Itoa(l.Index), l.Name, l.Path))
 	}
 	for _, g := range a.cfg.GitHub {
-		p := library.NewGitHubProvider(library.GitHubOptions{ID: "gh" + strconv.Itoa(g.Index), Name: g.Name, Owner: g.Owner,
+		p := library.NewGitHubProvider(library.GitHubOptions{ID: "s" + strconv.Itoa(g.Index), Name: g.Name, Owner: g.Owner,
 			Prefix: g.Prefix, CacheDir: filepath.Join(a.paths.Cache, "github"), Logf: a.log.Printf})
 		a.gh = append(a.gh, p)
 		providers = append(providers, p)

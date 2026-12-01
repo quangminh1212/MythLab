@@ -26,7 +26,7 @@ const (
 
 // errRateLimited is returned without touching the network while GitHub has
 // told us to back off.
-var errRateLimited = &Error{Status: http.StatusBadGateway, Code: "rate_limited", Msg: "GitHub đang giới hạn tần suất, thử lại sau"}
+var errRateLimited = &Error{Status: http.StatusBadGateway, Code: "rate_limited", Msg: "Kho truyện đang bận, thử lại sau"}
 
 // ghClient talks to the GitHub REST API: token discovery, common headers,
 // rate-limit tracking.
@@ -178,7 +178,7 @@ func (c *ghClient) get(ctx context.Context, path string, raw bool, timeout time.
 		if ctx.Err() != nil && errors.Is(ctx.Err(), context.Canceled) {
 			return nil, "", ctx.Err()
 		}
-		return nil, "", &Error{Status: http.StatusBadGateway, Code: "upstream_unreachable", Msg: "không kết nối được GitHub"}
+		return nil, "", &Error{Status: http.StatusBadGateway, Code: "upstream_unavailable", Msg: MsgUpstream}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
@@ -192,8 +192,7 @@ func (c *ghClient) get(ctx context.Context, path string, raw bool, timeout time.
 		if resp.StatusCode == http.StatusUnauthorized {
 			c.dropToken()
 		}
-		reason := http.StatusText(resp.StatusCode)
-		return nil, "", &Error{Status: http.StatusBadGateway, Code: "upstream", Msg: fmt.Sprintf("GitHub %d: %s", resp.StatusCode, reason)}
+		return nil, "", ErrUpstream(fmt.Sprintf("status %d", resp.StatusCode))
 	}
 	c.noteLimits(resp.Header, false)
 	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
@@ -201,7 +200,7 @@ func (c *ghClient) get(ctx context.Context, path string, raw bool, timeout time.
 		if errors.Is(ctx.Err(), context.Canceled) {
 			return nil, "", ctx.Err()
 		}
-		return nil, "", &Error{Status: http.StatusBadGateway, Code: "upstream_unreachable", Msg: "GitHub trả lời dở dang"}
+		return nil, "", &Error{Status: http.StatusBadGateway, Code: "upstream_unavailable", Msg: MsgUpstream}
 	}
 	if int64(len(body)) > limit {
 		return nil, "", ErrUpstream("GitHub: phản hồi quá lớn")

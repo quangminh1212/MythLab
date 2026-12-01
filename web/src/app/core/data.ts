@@ -1,9 +1,9 @@
 /**
  * Data access for the views: thin, cached wrappers around `backend.get`. Views never build API paths themselves.
- * Caches are in memory (the service worker and the GitHub backend persist what is worth persisting) and are
+ * Caches are in memory (the service worker persists what is worth persisting) and are
  * dropped when the data source changes.
  */
-import { backend } from './backend/index';
+import { backend, isRepoSource } from './backend/index';
 import type { Chapter, GetOptions, SearchResponse, SourcesResponse, StoriesResponse, StoryDetail, StorySummary } from './backend/types';
 import { on } from './events';
 import { matchTokens, normKey, tokens, viCompare } from './format';
@@ -76,7 +76,7 @@ export function sources(o: GetOptions = {}): Promise<SourcesResponse> {
   );
 }
 
-/** Every story of a source (local) or of one repository (GitHub). Unpaged: the legacy response. */
+/** Every story of a source (local) or of one repository. Unpaged: the legacy response. */
 export function stories(source: string, repo?: string | null, o: GetOptions = {}): Promise<StorySummary[]> {
   const path = `/stories?source=${enc(source)}${repo ? `&repo=${enc(repo)}` : ''}`;
   return withSignal(
@@ -171,7 +171,7 @@ export function filterStories(list: StorySummary[], q: Omit<StoryQuery, 'source'
   return { items: q.limit ? items.slice(offset, offset + q.limit) : items.slice(offset), total, tags: tagCounts(list), statuses, all: list.length };
 }
 
-/** True when the story list of this query should be paged by the server (Go server, whole GitHub source). */
+/** True when the story list of this query should be paged by the server (Go server, whole remote source). */
 function serverPaged(q: StoryQuery): boolean {
   return backend.api >= 2 && !!q.limit && q.sort !== 'recent';
 }
@@ -222,7 +222,7 @@ async function knownStories(signal?: AbortSignal): Promise<{ items: StorySummary
   let repos = 0;
   let reposTotal = 0;
   for (const s of src) {
-    if (s.kind === 'github' && s.repos) {
+    if (isRepoSource(s) && s.repos) {
       reposTotal += s.repos.length;
       for (const r of s.repos) {
         const path = `stories:/stories?source=${enc(s.id)}&repo=${enc(r.repo)}`;
@@ -253,7 +253,7 @@ async function knownStories(signal?: AbortSignal): Promise<{ items: StorySummary
 async function warmMatchingRepos(q: string, signal?: AbortSignal): Promise<void> {
   const toks = tokens(q);
   if (!toks.length) return;
-  const src = (await sources({ signal })).sources.filter((s) => s.available && s.kind === 'github' && s.repos);
+  const src = (await sources({ signal })).sources.filter((s) => s.available && isRepoSource(s) && s.repos);
   const jobs: Promise<unknown>[] = [];
   for (const s of src) {
     for (const r of s.repos || []) {
@@ -319,7 +319,7 @@ function rank(all: StorySummary[], query: string, o: { limit?: number; offset?: 
 
 // ---------------------------------------------------------------- preloaded library
 
-/** The whole library when every source is served by this device/server (no GitHub repositories): searched in memory. */
+/** The whole library when every source is served by this device/server (no repository hierarchy): searched in memory. */
 let local: { items: StorySummary[]; at: number } | null = null;
 let localLoading: Promise<void> | null = null;
 /** Bumped when the backend changes: a library load that started earlier is discarded. */
@@ -332,7 +332,7 @@ async function loadLocal(): Promise<void> {
   if (backend.api < 2) return;
   const src = (await sources()).sources.filter((s) => s.available);
   if (my !== gen) return;
-  if (!src.length || src.some((s) => s.kind === 'github')) {
+  if (!src.length || src.some((s) => isRepoSource(s))) {
     local = null;
     return;
   }
@@ -359,7 +359,7 @@ export function preload(): Promise<void> {
  * `partial`.
  */
 export async function indexAll(o: { signal?: AbortSignal; onProgress?(done: number, total: number): void } = {}): Promise<void> {
-  const src = (await sources({ signal: o.signal })).sources.filter((s) => s.available && s.kind === 'github' && s.repos);
+  const src = (await sources({ signal: o.signal })).sources.filter((s) => s.available && isRepoSource(s) && s.repos);
   const todo: [string, string][] = [];
   for (const s of src) for (const r of s.repos || []) if (!cache.has(`stories:/stories?source=${enc(s.id)}&repo=${enc(r.repo)}`)) todo.push([s.id, r.repo]);
   let done = 0;

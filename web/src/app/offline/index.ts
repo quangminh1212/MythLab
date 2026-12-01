@@ -6,11 +6,10 @@
  *  - `mythlab-offline`   chapters the user downloaded (never evicted) + one small record per story;
  *  - `mythlab-chapters`  chapters read recently (LRU, kept by the service worker);
  *  - `mythlab-api`, `mythlab-covers`, `mythlab-tts`, `mythlab-assets`, `mythlab-shell-*` (service worker);
- *  - IndexedDB `mythlab` (GitHub-direct trees and files) and the in-memory caches of core/data.
+ *  - IndexedDB `mythlab` (legacy cache) and the in-memory caches of core/data.
  *
  * A chapter is stored once under a synthetic same-origin URL (`chapterKey`). On the server backend the service
- * worker answers `/api/chapter` from these entries, so the reader works offline without knowing about them; on
- * GitHub-direct the files are also in IndexedDB, which that backend reads when the network is gone.
+ * worker answers `/api/chapter` from these entries, so the reader works offline without knowing about them.
  */
 import { backend } from '../core/backend/index';
 import type { Chapter } from '../core/backend/types';
@@ -248,8 +247,8 @@ export function describeError(e: unknown): string {
   return String(x?.message || x?.name || e || 'lỗi không rõ').slice(0, 120);
 }
 
-/** Chapters fetched at the same time: GitHub's API is rate limited, a LAN server is not. */
-const parallel = (): number => (backend.kind === 'github' ? 3 : 4);
+/** Chapters fetched at the same time. */
+const parallel = (): number => 4;
 
 /** The inclusive index range a job covers, clamped to the chapter list. */
 export function clampRange(count: number, from?: number, to?: number): { from: number; to: number } {
@@ -495,7 +494,7 @@ async function layers(): Promise<CacheLayer[]> {
   try {
     const e = (await navigator.storage.estimate()) as StorageEstimate & { usageDetails?: { indexedDB?: number } };
     const n = e.usageDetails?.indexedDB;
-    if (typeof n === 'number') out.push({ id: 'idb', label: 'Dữ liệu kho GitHub', entries: 0, bytes: n });
+    if (typeof n === 'number') out.push({ id: 'idb', label: 'Dữ liệu kho truyện', entries: 0, bytes: n });
   } catch {
     /* not supported */
   }

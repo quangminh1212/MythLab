@@ -1,10 +1,10 @@
 /**
- * Library: `#/lib/<source>` lists the repositories of a GitHub source (filterable) or the stories of a local
+ * Library: `#/lib/<source>` lists the repositories of a remote source (filterable) or the stories of a local
  * source; `#/lib/<source>/<repo>` and `#/lib/<source>/*` list stories with search, status / tag filters, sorting
  * and incremental paging. Every piece of view state lives in the hash query (q, status, tag, sort, n), so
  * back/forward and shared links restore it.
  */
-import { backend } from '../core/backend/index';
+import { backend, isRepoSource } from '../core/backend/index';
 import type { Route, Source, ViewContext } from '../core/contracts';
 import { hydrateCovers } from '../core/covers';
 import { data, isAbort, type StoryPage, type StorySort } from '../core/data';
@@ -42,9 +42,8 @@ const isSort = (v: string | undefined): v is StorySort => SORTS.some(([k]) => k 
 function repoGrid(s: Source, r: Route): SafeHtml {
   const q = r.query.q || '';
   const toks = tokens(q);
-  const byDate = r.query.sort === 'updated';
   let list = (s.repos || []).filter((x) => !toks.length || matchTokens(normKey(repoLabel(x.repo) + ' ' + x.repo), toks));
-  list = [...list].sort((a, b) => (byDate ? String(b.pushed_at || '').localeCompare(String(a.pushed_at || '')) : 0) || viCompare(repoLabel(a.repo), repoLabel(b.repo)));
+  list = [...list].sort((a, b) => viCompare(repoLabel(a.repo), repoLabel(b.repo)));
   if (!list.length) {
     return stateView({
       title: q ? `Không có kho nào khớp “${q}”` : 'Nguồn này chưa có kho truyện nào',
@@ -68,13 +67,6 @@ function mountRepos(el: HTMLElement, s: Source, r: Route): void {
           <span class="field-ic">${icon('filter')}</span>
           <input id="lib-q" class="input input-ic" type="search" placeholder="Lọc kho truyện…" autocomplete="off" spellcheck="false" value="${r.query.q || ''}" />
         </div>
-        <div class="field">
-          <label class="sr-only" for="lib-sort">Sắp xếp</label>
-          <select id="lib-sort" class="select">
-            <option value="name" ${r.query.sort !== 'updated' ? html`selected` : ''}>Tên A-Z</option>
-            <option value="updated" ${r.query.sort === 'updated' ? html`selected` : ''}>Mới cập nhật</option>
-          </select>
-        </div>
       </div>
       <div id="lib-body">${repoGrid(s, r)}</div>
     </div>`,
@@ -83,7 +75,6 @@ function mountRepos(el: HTMLElement, s: Source, r: Route): void {
   const onInput = debounce(() => setQuery({ q: input.value.trim() || null }), 150);
   pending.push(onInput);
   input.addEventListener('input', onInput);
-  (el.querySelector('#lib-sort') as HTMLSelectElement).addEventListener('change', (e) => setQuery({ sort: (e.target as HTMLSelectElement).value === 'updated' ? 'updated' : null }));
   el.addEventListener('click', onClear);
 }
 
@@ -199,7 +190,7 @@ async function loadStories(): Promise<void> {
     const more = page.total - page.items.length;
     render(
       body,
-      html`${page.stale ? html`<p class="notice">Danh sách có thể chưa đầy đủ vì nguồn đang giới hạn truy cập; sẽ tự đầy đủ khi tải lại sau ít phút.</p>` : ''}<div class="grid">${page.items.map((x) => storyCard(x, s.id, { showRepo: !repo && s.kind === 'github' }))}</div>
+      html`${page.stale ? html`<p class="notice">Danh sách có thể chưa đầy đủ vì nguồn đang giới hạn truy cập; sẽ tự đầy đủ khi tải lại sau ít phút.</p>` : ''}<div class="grid">${page.items.map((x) => storyCard(x, s.id, { showRepo: !repo && isRepoSource(s) }))}</div>
         ${more > 0
           ? html`<div class="more-row"><button type="button" class="btn" data-more>Xem thêm ${fmtNum(Math.min(PAGE, more))} truyện</button><span class="muted">Đang hiện ${fmtNum(page.items.length)} / ${fmtNum(page.total)}</span></div>`
           : ''}`,
@@ -241,7 +232,7 @@ function onChip(e: Event): void {
 
 function mountStories(el: HTMLElement, s: Source, r: Route): void {
   const repo = r.repo && r.repo !== '*' ? r.repo : null;
-  const title = repo ? repoLabel(repo) : s.kind === 'github' ? `Tất cả truyện: ${s.name}` : s.name;
+  const title = repo ? repoLabel(repo) : isRepoSource(s) ? `Tất cả truyện: ${s.name}` : s.name;
   render(
     el,
     html`<div class="page">
@@ -258,8 +249,8 @@ function mountStories(el: HTMLElement, s: Source, r: Route): void {
 
 // ---------------------------------------------------------------- view
 
-/** A GitHub source without a repository shows its repositories, unless the server can page the whole source. */
-const showsRepos = (s: Source, r: Route): boolean => s.kind === 'github' && (!r.repo || (r.repo === '*' && backend.api < 2));
+/** A remote source without a repository shows its repositories, unless the server can page the whole source. */
+const showsRepos = (s: Source, r: Route): boolean => isRepoSource(s) && (!r.repo || (r.repo === '*' && backend.api < 2));
 
 export async function mount(el: HTMLElement, r: Route, c: ViewContext): Promise<void> {
   ctx = c;
@@ -312,7 +303,7 @@ export async function mount(el: HTMLElement, r: Route, c: ViewContext): Promise<
     setCrumbs([{ label: s.name, href: href.lib(s.id) }, { label: repoLabel(repo) }]);
   } else {
     c.setTitle(s.name);
-    setCrumbs(s.kind === 'github' ? [{ label: s.name, href: href.lib(s.id) }, { label: 'Tất cả truyện' }] : [{ label: s.name }]);
+    setCrumbs(isRepoSource(s) ? [{ label: s.name, href: href.lib(s.id) }, { label: 'Tất cả truyện' }] : [{ label: s.name }]);
   }
   mountStories(el, s, r);
 }

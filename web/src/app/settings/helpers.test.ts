@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apiRoute, parseRange } from '../../sw/shared';
+import { isRepoSource } from '../core/backend/types';
 import { defaults, RANGE } from '../core/settings';
 import { clampRange } from '../offline/index';
 import { RANGES } from './controls';
@@ -44,8 +45,15 @@ describe('source helpers', () => {
     expect(normaliseServerUrl('   ')).toBe('');
   });
   it('describes the source', () => {
-    expect(sourceStatusText('github', null)).toMatch(/GitHub/);
+    expect(sourceStatusText('none', null)).toMatch(/Chưa/);
     expect(sourceStatusText('server', 'http://h:1')).toMatch(/h:1/);
+  });
+});
+
+describe('repo sources', () => {
+  it('treats remote and legacy kinds as repository hierarchies', () => {
+    expect(isRepoSource({ kind: 'remote' })).toBe(true);
+    expect(isRepoSource({ kind: 'local' })).toBe(false);
   });
 });
 

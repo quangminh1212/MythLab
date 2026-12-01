@@ -136,7 +136,7 @@ let gseq = 0;
 // ---------------------------------------------------------------- real images
 
 let seq = 0;
-/** Covers waiting for an authenticated fetch (GitHub blob, keyed server), by element id. */
+/** Covers waiting for an authenticated fetch (keyed server), by element id. */
 const waiting = new Map<string, { st: CoverRef; w: number }>();
 let io: IntersectionObserver | null = null;
 

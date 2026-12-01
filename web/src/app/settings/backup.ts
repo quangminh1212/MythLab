@@ -1,10 +1,9 @@
 /**
  * Export / import of the reader's own data as one JSON file: settings, reading progress, bookmarks, followed
- * stories and the picked system fonts. The server key and the GitHub token are left out unless the user asks for
+ * stories and the picked system fonts. The server key is left out unless the user asks for
  * them, in both directions.
  */
-import { GH_SOURCE_KEY, SERVER_KEY } from '../core/backend/index';
-import { peekToken, setToken } from '../core/secret';
+import { SERVER_KEY } from '../core/backend/index';
 import type { Bookmark, Follow, Progress } from '../core/contracts';
 import { sKey } from '../core/format';
 import { BOOKMARKS_KEY, FOLLOWS_KEY, MAX_BOOKMARKS, MAX_FOLLOWS } from '../core/library';
@@ -21,8 +20,6 @@ export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
 
 export interface BackupSecrets {
   server?: { url: string; key: string };
-  ghToken?: string;
-  ghSource?: Record<string, string>;
 }
 
 export interface Backup {
@@ -35,7 +32,7 @@ export interface Backup {
   bookmarks: Bookmark[];
   follows: Follow[];
   localFonts: string[];
-  /** Present only when the user ticked "Kèm khoá máy chủ và GitHub token". */
+  /** Present only when the user ticked "Kèm khoá máy chủ". */
   secrets?: BackupSecrets;
 }
 
@@ -121,12 +118,6 @@ function cleanSecrets(v: unknown): BackupSecrets | undefined {
   if (!isObj(v)) return undefined;
   const out: BackupSecrets = {};
   if (isObj(v.server) && str(v.server.url) && /^https?:\/\//i.test(v.server.url)) out.server = { url: v.server.url, key: str(v.server.key) ? v.server.key : '' };
-  if (str(v.ghToken) && v.ghToken) out.ghToken = v.ghToken;
-  if (isObj(v.ghSource)) {
-    const g: Record<string, string> = {};
-    for (const k of ['owner', 'prefix', 'sid']) if (str(v.ghSource[k])) g[k] = v.ghSource[k] as string;
-    if (Object.keys(g).length) out.ghSource = g;
-  }
   return Object.keys(out).length ? out : undefined;
 }
 
@@ -157,7 +148,7 @@ export function buildBackup(o: { includeSecrets?: boolean; now?: number } = {}):
     localFonts: list(store.get<unknown>(LOCAL_FONTS_KEY, []), (v) => (str(v) && v ? v : null)),
   };
   if (o.includeSecrets) {
-    const s = cleanSecrets({ server: store.get<unknown>(SERVER_KEY, null), ghToken: peekToken(), ghSource: store.get<unknown>(GH_SOURCE_KEY, null) });
+    const s = cleanSecrets({ server: store.get<unknown>(SERVER_KEY, null) });
     if (s) b.secrets = s;
   }
   return b;
@@ -199,14 +190,14 @@ export interface ImportResult {
   progress: number;
   bookmarks: number;
   follows: number;
-  /** True when a server address / key or a token was restored. */
+  /** True when a server address / key was restored. */
   secrets: boolean;
 }
 
 export interface ImportOptions {
   /** 'merge' (default) keeps what is on this device and adds the file; 'replace' takes the file as it is. */
   mode?: 'merge' | 'replace';
-  /** Restore the server key and the GitHub token found in the file (default false). */
+  /** Restore the server key found in the file (default false). */
   includeSecrets?: boolean;
 }
 
@@ -290,12 +281,6 @@ export function applyBackup(b: Backup, o: ImportOptions = {}): ImportResult {
   let secrets = false;
   if (o.includeSecrets && b.secrets) {
     if (b.secrets.server) secrets = store.set(SERVER_KEY, b.secrets.server) || secrets;
-    if (b.secrets.ghToken) {
-      // encrypted and written in the background; the in-memory copy is updated at once
-      void setToken(b.secrets.ghToken);
-      secrets = true;
-    }
-    if (b.secrets.ghSource) store.set(GH_SOURCE_KEY, b.secrets.ghSource);
   }
   for (const k of [SETTINGS_KEY, PROGRESS_KEY, BOOKMARKS_KEY, FOLLOWS_KEY]) announce(k);
   return { settings: Object.keys(b.settings).filter((k) => Object.hasOwn(defaults(), k)).length, progress: Object.keys(b.progress).length, bookmarks: b.bookmarks.length, follows: b.follows.length, secrets };

@@ -32,7 +32,7 @@ describe('auth', () => {
     be.auth = null;
     expect(auth.available()).toBe(false);
     be.auth = { google: true, clientId: 'cid' };
-    be.kind = 'github';
+    be.kind = 'none';
     expect(auth.available()).toBe(false);
   });
 

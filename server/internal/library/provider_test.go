@@ -39,7 +39,7 @@ func wantStatus(t *testing.T, err error, status int, what string) {
 
 func TestPyQuote(t *testing.T) {
 	cases := map[string]string{
-		"gh0":             "gh0",
+		"s0":              "s0",
 		"Done_A/Biên Qua": "Done_A/Bi%C3%AAn%20Qua",
 		"a&b=c?d#e+f":     "a%26b%3Dc%3Fd%23e%2Bf",
 		"x~y_z.w-v":       "x~y_z.w-v",
@@ -281,7 +281,7 @@ func (f *fakeGitHub) serve(w http.ResponseWriter, r *http.Request) {
 }
 
 func (f *fakeGitHub) provider(t *testing.T, cache string) *GitHubProvider {
-	p := NewGitHubProvider(GitHubOptions{ID: "gh0", Owner: "owner", Prefix: "Done_", CacheDir: cache, APIBase: f.srv.URL,
+	p := NewGitHubProvider(GitHubOptions{ID: "s0", Owner: "owner", Prefix: "Done_", CacheDir: cache, APIBase: f.srv.URL,
 		Token: func() string { return "test-token" }, Logf: t.Logf})
 	t.Cleanup(p.Close)
 	return p
@@ -313,7 +313,7 @@ func TestGitHubProvider(t *testing.T) {
 	p := f.provider(t, cache)
 
 	d := p.Describe(ctx)
-	if !d.Available || d.Repos == nil || len(*d.Repos) != 2 || (*d.Repos)[0].Repo != "Done_A" || d.Detail != "owner/Done_*" {
+	if !d.Available || d.Repos == nil || len(*d.Repos) != 2 || (*d.Repos)[0].Repo != "Done_A" || d.Detail != "" || d.Kind != "remote" {
 		t.Fatalf("describe: %+v", d)
 	}
 	items, stale, err := p.ListStories(ctx, "Done_A")
@@ -521,7 +521,7 @@ func TestSearchIndex(t *testing.T) {
 	if r := x.Search(ctx, "co tich", "", 1, 2); len(r.Items) != 2 || r.Total != 5 || r.Items[0].Key != "Cổ Tích Việt Nam" {
 		t.Fatalf("paging: %+v", r)
 	}
-	if r := x.Search(ctx, "co tich", "gh0", 0, 20); r.Total != 0 || r.Items == nil {
+	if r := x.Search(ctx, "co tich", "s0", 0, 20); r.Total != 0 || r.Items == nil {
 		t.Fatalf("source filter: %+v", r)
 	}
 	if r := x.Search(ctx, "  !!! ", "", 0, 20); r.Total != 0 {
@@ -572,5 +572,21 @@ func TestGitHubOfflineWithoutRepoList(t *testing.T) {
 	r := f.provider(t, t.TempDir())
 	if d := r.Describe(ctx); d.Available || d.Error == "" {
 		t.Fatalf("empty cache offline: %+v", d)
+	}
+}
+
+func TestPublicPosterLinkHideBackend(t *testing.T) {
+	for _, u := range []string{"https://raw.githubusercontent.com/a/b/c.jpg", "https://cdn.jsdelivr.net/gh/a/b/c.jpg", "https://rawcdn.githack.com/a/b/c.jpg", "https://cdn.statically.io/gh/a/b/c.jpg", "https://example.com/gh/x.jpg"} {
+		s := u
+		if PublicPoster(&s) != nil || PublicLink(&s) != nil {
+			t.Errorf("%s not hidden", u)
+		}
+	}
+	ok := "https://example.com/c.jpg"
+	if PublicPoster(&ok) == nil {
+		t.Error("plain poster hidden")
+	}
+	if LegacyID("gh12") != "s12" || LegacyID("ghost") != "ghost" || LegacyID("local0") != "local0" {
+		t.Error("LegacyID")
 	}
 }

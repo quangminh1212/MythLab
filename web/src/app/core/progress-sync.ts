@@ -1,6 +1,6 @@
 /**
  * Reading-progress sync with the MythLab server (`/api/progress`, advertised as feature "progress" by /api/ping).
- * Runs only against a server backend that lists the feature; GitHub-direct and the Python server never sync.
+ * Runs only against a server backend that lists the feature; the Python server never syncs.
  *
  *   pull  GET ?since=<cursor>: on start, when the page becomes visible, when the network or the Android app comes
  *         back, and every 60 s while visible. Entries are applied without being sent back (progress.applyRemote).

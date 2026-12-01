@@ -541,8 +541,6 @@ sw.addEventListener('fetch', (e) => {
     return;
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-  // GitHub-direct keeps its own cache in IndexedDB and sends a token: never touched here
-  if (url.hostname === 'api.github.com') return;
 
   const route = apiRoute(url.pathname);
   if (route) {

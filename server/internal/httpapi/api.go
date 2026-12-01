@@ -65,6 +65,7 @@ type storiesBody struct {
 
 // fail maps an error to the JSON error response.
 func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
+	w.Header().Del("Link")
 	var le *library.Error
 	switch {
 	case errors.As(err, &le):
@@ -165,6 +166,23 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.fail(w, r, err)
 	}
+}
+
+// scrubPosters returns a copy of items without poster URLs that reveal the backend.
+func scrubPosters(items []library.StoryItem) []library.StoryItem {
+	var out []library.StoryItem
+	for i := range items {
+		if np := library.PublicPoster(items[i].Poster); np != items[i].Poster {
+			if out == nil {
+				out = append([]library.StoryItem(nil), items...)
+			}
+			out[i].Poster = np
+		}
+	}
+	if out == nil {
+		return items
+	}
+	return out
 }
 
 func (s *Server) providers() []library.Provider {
@@ -349,7 +367,7 @@ func (s *Server) apiStories(w http.ResponseWriter, r *http.Request, q map[string
 		}
 		items = items[offset:end]
 	}
-	body.Stories = items
+	body.Stories = scrubPosters(items)
 	s.writeJSON(w, r, http.StatusOK, body, "")
 	return nil
 }
@@ -407,6 +425,10 @@ func (s *Server) apiStory(w http.ResponseWriter, r *http.Request, q map[string]s
 	if err != nil {
 		return err
 	}
+	cp := *st
+	st = &cp
+	st.Poster = library.PublicPoster(st.Poster)
+	st.Link = library.PublicLink(st.Link)
 	if st.Chapters == nil {
 		st.Chapters = []library.Chapter{}
 	}
@@ -468,6 +490,7 @@ func (s *Server) apiSearch(w http.ResponseWriter, r *http.Request, q map[string]
 	if s.o.Search != nil {
 		res = s.o.Search.Search(r.Context(), query, source, offset, limit)
 	}
+	res.Items = scrubPosters(res.Items)
 	s.writeJSON(w, r, http.StatusOK, res, "")
 	return nil
 }

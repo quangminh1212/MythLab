@@ -217,7 +217,7 @@ export interface OfflineApi {
   storyStatus(source: string, key: string): Promise<{ chapters: number }>;
   /** Bytes used / available (0 when the browser does not say). */
   usage(): Promise<{ used: number; quota: number }>;
-  /** Clears every cache layer (chapters, covers, audio, GitHub cache). Settings and progress are kept. */
+  /** Clears every cache layer (chapters, covers, audio). Settings and progress are kept. */
   clear(): Promise<void>;
 }
 
@@ -257,7 +257,7 @@ export interface AppEvents {
   bookmarks: { id: string | null };
   follows: { key: string | null };
   /** The data source was (re)selected; views should reload. */
-  backend: { kind: 'none' | 'server' | 'github' };
+  backend: { kind: 'none' | 'server' };
   /** Mirror of PlayerApi.onState. */
   player: PlayerState;
   /** navigator.onLine changed. */

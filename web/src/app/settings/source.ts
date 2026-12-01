@@ -1,12 +1,11 @@
 /**
- * "Nguồn dữ liệu" tab: which source the app reads from (server or GitHub), credentials, storage and caches,
+ * "Nguồn dữ liệu" tab: which source the app reads from (the MythLab server), credentials, storage and caches,
  * export / import of the reader's data and the app itself (install, update).
  *
- * Secrets (server key, GitHub token) are never written into the DOM: their inputs start empty, a stored secret is
+ * The server key is never written into the DOM: their inputs start empty, a stored secret is
  * only announced ("Đã lưu") and can be replaced or forgotten. What the user types lives in the input only.
  */
 import { backend } from '../core/backend/index';
-import { peekToken, protectionHint } from '../core/secret';
 import { on } from '../core/events';
 import { fmtBytes, fmtNum } from '../core/format';
 import { html, render } from '../core/html';
@@ -18,11 +17,8 @@ import { offline, type DownloadedStory } from '../offline/index';
 import { copyText, saveTextFile } from '../core/export-file';
 import { applyBackup, backupFileName, buildBackup, parseBackup, BackupError, type Backup } from './backup';
 
-const GH_TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new';
-
 export function sourceStatusText(kind: string, base: string | null): string {
   if (kind === 'server') return base ? `Đang dùng: máy chủ MythLab tại ${base.replace(/^https?:\/\//, '')}` : 'Đang dùng: máy chủ MythLab của trang này';
-  if (kind === 'github') return 'Đang dùng: GitHub (đọc trực tiếp)';
   return 'Chưa có nguồn truyện nào';
 }
 
@@ -66,21 +62,8 @@ export function mountSource(el: HTMLElement): () => void {
         </div>
         <p class="form-status" id="ss-srv-msg" role="status" aria-live="polite" hidden></p>
 
-        <div class="ss-row">
-          <label class="ss-label" for="ss-gh-tok">GitHub token (đọc trực tiếp, chỉ đọc)</label>
-          ${secretField('ss-gh-tok', 'GitHub token', 'github_pat_…')}
-          <p class="hint" id="ss-gh-saved" hidden>Đã lưu một token trên thiết bị này. Nhập token mới để thay.</p>
-          <p class="hint" id="ss-gh-prot"></p>
-          <p class="hint">Tạo token chi tiết với quyền <em>Contents</em> và <em>Metadata</em> chỉ đọc. <a href="${GH_TOKEN_URL}" target="_blank" rel="noopener noreferrer">Mở trang tạo token</a></p>
-        </div>
         <div class="ss-actions">
-          <button type="button" class="btn" id="ss-gh-test">Kiểm tra</button>
-          <button type="button" class="btn btn-primary" id="ss-gh-save">Lưu và dùng</button>
-        </div>
-        <p class="form-status" id="ss-gh-msg" role="status" aria-live="polite" hidden></p>
-
-        <div class="ss-actions">
-          <button type="button" class="btn btn-danger-ghost" id="ss-forget">${icon('close')}<span>Đăng xuất: quên máy chủ và token</span></button>
+          <button type="button" class="btn btn-danger-ghost" id="ss-forget">${icon('close')}<span>Đăng xuất: quên máy chủ</span></button>
         </div>
       </section>
 
@@ -102,7 +85,7 @@ export function mountSource(el: HTMLElement): () => void {
         <p class="hint">Gồm cài đặt, tiến độ đọc, đánh dấu và truyện theo dõi, lưu thành một tệp JSON.</p>
         <div class="ss-check ss-row">
           <input id="ss-exp-secrets" type="checkbox" />
-          <label for="ss-exp-secrets"><span>Kèm khoá máy chủ và GitHub token</span><small class="hint">Chỉ tick khi tệp được cất ở nơi an toàn: ai có tệp sẽ dùng được các khoá này.</small></label>
+          <label for="ss-exp-secrets"><span>Kèm khoá máy chủ</span><small class="hint">Chỉ tick khi tệp được cất ở nơi an toàn: ai có tệp sẽ dùng được các khoá này.</small></label>
         </div>
         <div class="ss-actions">
           <button type="button" class="btn" id="ss-export">${icon('download')}<span>Xuất ra tệp</span></button>
@@ -147,10 +130,7 @@ export function mountSource(el: HTMLElement): () => void {
     const url = $<HTMLInputElement>('#ss-srv-url');
     if (document.activeElement !== url && !url.value) url.value = cfg?.url ?? '';
     $('#ss-srv-saved').hidden = !cfg?.key;
-    const tok = peekToken();
-    $('#ss-gh-saved').hidden = !tok;
-    $('#ss-gh-prot').textContent = protectionHint();
-    $('#ss-forget').hidden = !cfg && !tok;
+    $('#ss-forget').hidden = !cfg;
   }
   status();
   offs.push(on('backend', status));
@@ -201,44 +181,11 @@ export function mountSource(el: HTMLElement): () => void {
     })();
   });
 
-  // ------------------------------------------------------------ GitHub
-
-  const ghMsg = $('#ss-gh-msg');
-  async function checkToken(): Promise<string | null> {
-    const token = $<HTMLInputElement>('#ss-gh-tok').value.trim() || peekToken();
-    if (!token) {
-      say(ghMsg, 'Nhập token trước.', 'error');
-      return null;
-    }
-    say(ghMsg, 'Đang kiểm tra…');
-    const r = await backend.testToken(token);
-    if (!alive) return null;
-    if (!r.ok) {
-      say(ghMsg, `✗ ${r.error || 'Token không dùng được'}`, 'error');
-      return null;
-    }
-    const rate = r.rateRemaining != null ? ` · còn ${fmtNum(r.rateRemaining)} lượt gọi API` : '';
-    say(ghMsg, `✓ ${r.login ?? 'Token hợp lệ'} · ${fmtNum(r.repos)} kho truyện${rate}`, 'ok');
-    return token;
-  }
-  $('#ss-gh-test').addEventListener('click', () => void checkToken());
-  $('#ss-gh-save').addEventListener('click', () => {
-    void (async () => {
-      const token = await checkToken();
-      if (!token) return;
-      await backend.useToken(token);
-      data.invalidate();
-      $<HTMLInputElement>('#ss-gh-tok').value = '';
-      status();
-      toast({ message: 'Đã lưu token GitHub.', kind: 'ok' });
-    })();
-  });
-
   $('#ss-forget').addEventListener('click', () => {
     void (async () => {
       const ok = await confirmDialog({
         title: 'Đăng xuất khỏi nguồn truyện?',
-        message: 'Ứng dụng quên địa chỉ máy chủ, khoá và token đã lưu trên thiết bị này. Lịch sử đọc, đánh dấu và truyện đã tải về được giữ nguyên.',
+        message: 'Ứng dụng quên địa chỉ máy chủ và khoá đã lưu trên thiết bị này. Lịch sử đọc, đánh dấu và truyện đã tải về được giữ nguyên.',
         confirmLabel: 'Đăng xuất',
         cancelLabel: 'Giữ nguyên',
         danger: true,
@@ -246,11 +193,9 @@ export function mountSource(el: HTMLElement): () => void {
       if (!ok) return;
       $<HTMLInputElement>('#ss-srv-url').value = '';
       $<HTMLInputElement>('#ss-srv-key').value = '';
-      $<HTMLInputElement>('#ss-gh-tok').value = '';
-      await backend.forget('all');
+      await backend.forget();
       data.invalidate();
       say(srvMsg, '');
-      say(ghMsg, '');
       status();
       toast('Đã đăng xuất khỏi nguồn truyện.');
     })();
@@ -354,7 +299,7 @@ export function mountSource(el: HTMLElement): () => void {
           <label class="ss-radio"><input type="radio" name="ss-imp-mode" value="merge" checked /><span>Gộp với dữ liệu trên máy (giữ bản mới hơn)</span></label>
           <label class="ss-radio"><input type="radio" name="ss-imp-mode" value="replace" /><span>Thay thế hoàn toàn dữ liệu trên máy</span></label>
         </div>
-        ${b.secrets ? html`<div class="ss-check ss-row"><input id="ss-imp-secrets" type="checkbox" /><label for="ss-imp-secrets"><span>Khôi phục cả khoá máy chủ và GitHub token trong tệp</span></label></div>` : ''}
+        ${b.secrets ? html`<div class="ss-check ss-row"><input id="ss-imp-secrets" type="checkbox" /><label for="ss-imp-secrets"><span>Khôi phục cả khoá máy chủ trong tệp</span></label></div>` : ''}
         <div class="ss-actions"><button type="button" class="btn btn-primary" data-imp="go">Nhập dữ liệu</button><button type="button" class="btn" data-imp="no">Bỏ qua</button></div>`,
     );
     pending = b;

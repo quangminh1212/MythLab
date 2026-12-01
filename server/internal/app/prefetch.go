@@ -41,7 +41,7 @@ func (a *App) PrefetchCovers(ctx context.Context, out io.Writer, workers int) Pr
 			stories = append(stories, items...)
 		}
 		switch {
-		case p.Kind() != "github":
+		case p.Kind() != "remote":
 			collect("")
 		case info.Repos == nil:
 			fmt.Fprintf(out, "[covers] %s: lỗi %s\n", info.Name, info.Error)

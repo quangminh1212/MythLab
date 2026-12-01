@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -132,6 +133,9 @@ func Open(path string, logf func(string, ...any)) *Store {
 	}
 	for _, e := range f.Entries {
 		if e.ID != "" && (e.Kind == KindFollow || e.Kind == KindBookmark) {
+			if i := strings.IndexByte(e.ID, '|'); i > 2 && e.ID[:2] == "gh" && strings.Trim(e.ID[2:i], "0123456789") == "" {
+				e.ID = "s" + e.ID[2:] // migrate the old provider id
+			}
 			s.m[e.key()] = e
 			if e.At > s.lastAt {
 				s.lastAt = e.At

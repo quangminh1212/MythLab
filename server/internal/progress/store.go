@@ -191,6 +191,9 @@ func Open(path string, logf func(string, ...any)) *Store {
 	}
 	for _, e := range f.Entries {
 		if e.Source != "" && e.Key != "" {
+			if len(e.Source) > 2 && e.Source[:2] == "gh" && strings.Trim(e.Source[2:], "0123456789") == "" {
+				e.Source = "s" + e.Source[2:] // migrate the old provider id
+			}
 			s.m[e.ID()] = e
 			if e.At > s.lastAt {
 				s.lastAt = e.At

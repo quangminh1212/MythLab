@@ -463,7 +463,7 @@ export function describeError(e: unknown): { title: string; message: string; det
   const detail = errMsg(e);
   const st = e instanceof ApiError ? e.status : -1;
   const code = e instanceof ApiError ? e.code : undefined;
-  if (code === 'no_backend') return { title: 'Chưa có nguồn truyện', message: 'Hãy kết nối tới máy chủ MythLab hoặc nhập GitHub token trong phần Cài đặt.', detail, icon: 'cloud' };
+  if (code === 'no_backend') return { title: 'Chưa có nguồn truyện', message: 'Hãy kết nối tới máy chủ MythLab trong phần Cài đặt.', detail, icon: 'cloud' };
   if (st === 0 || code === 'network') {
     return navigator.onLine === false
       ? { title: 'Bạn đang ngoại tuyến', message: 'Kiểm tra kết nối mạng rồi thử lại. Các chương đã tải về vẫn đọc được.', detail, icon: 'wifiOff' }

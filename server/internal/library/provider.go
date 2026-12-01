@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"regexp"
 	"sort"
 	"strings"
@@ -45,8 +46,66 @@ func ErrForbidden(msg string) *Error {
 	return &Error{http.StatusForbidden, code, msg}
 }
 
-// ErrUpstream is a 502 for a failing GitHub call.
-func ErrUpstream(msg string) *Error { return &Error{http.StatusBadGateway, "upstream", msg} }
+// MsgUpstream is the only text a failing upstream call ever shows to clients.
+const MsgUpstream = "Kho truyện tạm thời không phản hồi"
+
+// ErrUpstream is a 502 for a failing upstream call. The detail is dropped on
+// purpose: clients only ever see a generic message.
+func ErrUpstream(detail string) *Error {
+	return &Error{http.StatusBadGateway, "upstream_unavailable", MsgUpstream}
+}
+
+// PublicPoster hides poster URLs that point at the code-hosting backend; the
+// cover is still served through /api/cover.
+func PublicPoster(p *string) *string {
+	if p != nil && backendURL(*p) {
+		return nil
+	}
+	return p
+}
+
+// PublicLink drops an info.json "link" that reveals the backend.
+func PublicLink(p *string) *string {
+	if p != nil && backendURL(*p) {
+		return nil
+	}
+	return p
+}
+
+var backendHosts = []string{"github", "githack", "gitcdn", "gitlab", "bitbucket", "jsdelivr", "statically.io", "githubusercontent"}
+
+// backendURL reports whether a URL points at a code-hosting backend or a CDN
+// that mirrors one.
+func backendURL(raw string) bool {
+	l := strings.ToLower(strings.TrimSpace(raw))
+	if u, err := url.Parse(l); err == nil && u.Host != "" {
+		for _, h := range backendHosts {
+			if strings.Contains(u.Host, h) {
+				return true
+			}
+		}
+		return strings.HasPrefix(u.Path, "/gh/")
+	}
+	for _, h := range backendHosts {
+		if strings.Contains(l, h) {
+			return true
+		}
+	}
+	return false
+}
+
+// LegacyID maps an old opaque provider id ("gh0") to its current form ("s0").
+func LegacyID(id string) string {
+	if len(id) > 2 && id[:2] == "gh" {
+		for _, c := range id[2:] {
+			if c < '0' || c > '9' {
+				return id
+			}
+		}
+		return "s" + id[2:]
+	}
+	return id
+}
 
 // AsError extracts an *Error from err.
 func AsError(err error) (*Error, bool) {
@@ -65,16 +124,21 @@ type Repo struct {
 	Private  *bool   `json:"private"`
 }
 
+// RepoRef is the public form of a Repo: only an opaque id.
+type RepoRef struct {
+	Repo string `json:"repo"`
+}
+
 // SourceInfo is one entry of /api/sources.
 type SourceInfo struct {
-	ID        string  `json:"id"`
-	Name      string  `json:"name"`
-	Kind      string  `json:"kind"`
-	Detail    string  `json:"detail"`
-	Available bool    `json:"available"`
-	Repos     *[]Repo `json:"repos,omitempty"`
-	Error     string  `json:"error,omitempty"`
-	Stale     bool    `json:"stale,omitempty"`
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	Kind      string     `json:"kind"`
+	Detail    string     `json:"detail,omitempty"`
+	Available bool       `json:"available"`
+	Repos     *[]RepoRef `json:"repos,omitempty"`
+	Error     string     `json:"error,omitempty"`
+	Stale     bool       `json:"stale,omitempty"`
 }
 
 // StoryItem is the list form of a story (key order matches the old server).
@@ -145,6 +209,9 @@ func NewLibrary(ps ...Provider) *Library {
 // Get returns a provider or a 400 "bad parameter" error naming the id.
 func (l *Library) Get(id string) (Provider, error) {
 	p, ok := l.by[id]
+	if !ok {
+		p, ok = l.by[LegacyID(id)]
+	}
 	if !ok {
 		// never echo control characters or very long input
 		return nil, ErrBadParam(safeEcho(id))

@@ -1,7 +1,7 @@
 /**
  * Text rules shared with the Go server (`server/internal/library`). Both sides are tested against
- * server/internal/library/testdata/textutil_cases.json (its `_doc` is the specification), so the GitHub-direct
- * backend yields the same chapter list, titles and paragraphs as the server.
+ * server/internal/library/testdata/textutil_cases.json (its `_doc` is the specification), so the client
+ * yields the same chapter list, titles and paragraphs as the server.
  */
 import { normKey } from './format';
 

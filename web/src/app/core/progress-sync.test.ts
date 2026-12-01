@@ -112,7 +112,7 @@ describe('sync', () => {
     await sync.init();
     expect(be.get).not.toHaveBeenCalled();
     be.features = ['progress'];
-    be.kind = 'github';
+    be.kind = 'none';
     await sync.init();
     await sync.sync();
     expect(be.get).not.toHaveBeenCalled();

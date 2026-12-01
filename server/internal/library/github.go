@@ -87,7 +87,7 @@ func (p *GitHubProvider) Close() {
 }
 
 func (p *GitHubProvider) ID() string   { return p.id }
-func (p *GitHubProvider) Kind() string { return "github" }
+func (p *GitHubProvider) Kind() string { return "remote" }
 
 func marshalNoEscape(v any) ([]byte, error) {
 	var buf bytes.Buffer
@@ -100,17 +100,10 @@ func marshalNoEscape(v any) ([]byte, error) {
 }
 
 func (p *GitHubProvider) names() (name, detail string) {
-	p.mu.Lock()
-	owner := p.owner
-	p.mu.Unlock()
-	detail = owner + "/" + p.prefix + "*"
 	if p.fixedName != "" {
-		return p.fixedName, detail
+		return p.fixedName, ""
 	}
-	if owner == "" {
-		return "GitHub (tôi)/" + p.prefix + "*", detail
-	}
-	return "GitHub " + detail, detail
+	return "Kho truyện", ""
 }
 
 // flight runs fn once per key; the work outlives a caller that gives up.
@@ -320,13 +313,20 @@ func (p *GitHubProvider) repoList(ctx context.Context) (repos []Repo, stale bool
 func (p *GitHubProvider) Describe(ctx context.Context) SourceInfo {
 	repos, stale, err := p.repoList(ctx)
 	name, detail := p.names()
-	si := SourceInfo{ID: p.id, Name: name, Kind: "github", Detail: detail, Available: true}
+	si := SourceInfo{ID: p.id, Name: name, Kind: "remote", Detail: detail, Available: true}
 	if err != nil {
 		si.Available = false
-		si.Error = err.Error()
+		if e, ok := AsError(err); ok {
+			si.Error = e.Msg
+		} else {
+			si.Error = MsgUpstream
+		}
 		return si
 	}
-	cp := append([]Repo{}, repos...)
+	cp := make([]RepoRef, 0, len(repos))
+	for _, r := range repos {
+		cp = append(cp, RepoRef{Repo: r.Repo})
+	}
 	si.Repos, si.Stale = &cp, stale
 	return si
 }

@@ -2,22 +2,18 @@
  * Backend facade: picks the data source at boot and exposes one API for both.
  *   1. the server on the same origin (browser at :8765, desktop app) — skipped inside Capacitor;
  *   2. a remote server from `mythlab.server` {url, key} — the native app is pinned to https://myth.xlabrnd.com;
- *   3. GitHub-direct with the token in `mythlab.ghToken` (encrypted at rest, see core/secret.ts) (+ `mythlab.ghSource` {owner?, prefix?, sid?});
- *   4. none → the onboarding view.
- * The LAN key and the token never appear in a URL: keyed media is fetched with the header and handed out as
+ *   3. none → the onboarding view.
+ * The LAN key never appears in a URL: keyed media is fetched with the header and handed out as
  * object URLs (`cover()`, `ttsSrc()`).
  */
 import { emit } from '../events';
 import { isNative } from '../settings';
-import { clearToken, initSecret, peekToken, setToken, TOKEN_KEY } from '../secret';
 import { store } from '../store';
-import { createGitHubBackend, type GitHubBackend, type GitHubOptions } from './github';
 import { createServerBackend, type ServerBackend } from './server';
-import { ApiError, type BackendKind, type CoverRef, type GetOptions, type SendOptions, type TokenTest } from './types';
+import { ApiError, type BackendKind, type CoverRef, type GetOptions, type SendOptions } from './types';
 
 export * from './types';
 export { createServerBackend } from './server';
-export { createGitHubBackend } from './github';
 
 export const SERVER_KEY = 'mythlab.server';
 /** Native builds always read from this host. A saved key is kept only when the stored URL is already this host. */
@@ -34,43 +30,30 @@ export function pinnedNativeServer(current: ServerConfig | null, native: boolean
   }
   return { url: NATIVE_SERVER_URL, key: '' };
 }
-export { TOKEN_KEY };
-export const GH_SOURCE_KEY = 'mythlab.ghSource';
 
 export interface ServerConfig {
   url: string;
   key?: string;
 }
 
-let impl: ServerBackend | GitHubBackend | null = null;
+let impl: ServerBackend | null = null;
 let ready: Promise<BackendKind> | null = null;
 
-const NONE = (): ApiError => new ApiError('Chưa cấu hình nguồn dữ liệu (máy chủ hoặc GitHub token)', 503, { code: 'no_backend' });
+const NONE = (): ApiError => new ApiError('Chưa cấu hình nguồn dữ liệu (máy chủ)', 503, { code: 'no_backend' });
 
 function readServer(): ServerConfig | null {
   const v = store.get<unknown>(SERVER_KEY, null) as { url?: unknown; key?: unknown } | null;
   if (!v || typeof v.url !== 'string' || !/^https?:\/\//i.test(v.url)) return null;
   return { url: v.url, key: typeof v.key === 'string' ? v.key : '' };
 }
-function readGhSource(): GitHubOptions {
-  const v = store.get<unknown>(GH_SOURCE_KEY, null) as Record<string, unknown> | null;
-  const o: GitHubOptions = {};
-  if (v && typeof v === 'object') {
-    if (typeof v.owner === 'string') o.owner = v.owner;
-    if (typeof v.prefix === 'string' && v.prefix) o.prefix = v.prefix;
-    if (typeof v.sid === 'string' && v.sid) o.sid = v.sid;
-  }
-  return o;
-}
-
 let gen = 0;
 async function select(): Promise<BackendKind> {
+  for (const k of ['mythlab.ghToken', 'mythlab.ghSource']) store.del(k); // credentials of a removed feature
   const my = ++gen;
   impl = null;
-  const set = (i: ServerBackend | GitHubBackend): void => {
+  const set = (i: ServerBackend): void => {
     if (my === gen) impl = i; // an older select() finishing late must not overwrite the newer choice
   };
-  await initSecret(); // the token is decrypted into memory before it is read below
   if (isNative()) {
     const cur = readServer();
     const next = pinnedNativeServer(cur, true);
@@ -93,17 +76,12 @@ async function select(): Promise<BackendKind> {
       return 'server';
     }
   }
-  const token = peekToken();
-  if (token) {
-    set(createGitHubBackend(token, readGhSource()));
-    return 'github';
-  }
   // a configured but unreachable server is still the user's choice: keep it so errors say "không kết nối được"
   if (cfg) {
     set(createServerBackend(cfg.url, cfg.key || ''));
     return 'server';
   }
-  // nothing configured: use the MythLab server (it holds the GitHub source and access settings), no setup screen
+  // nothing configured: use the MythLab server (it holds the story source and access settings), no setup screen
   set(createServerBackend(NATIVE_SERVER_URL, ''));
   return 'server';
 }
@@ -148,7 +126,7 @@ export const backend = {
       throw new ApiError(navigator.onLine === false ? 'Không có kết nối mạng' : 'Không kết nối được tới máy chủ', 0, { code: 'network', cause: e });
     }
   },
-  /** Optional server capabilities from the last ping ("progress"); empty for GitHub-direct and the Python server. */
+  /** Optional server capabilities from the last ping ("progress"); empty for the Python server. */
   get features(): readonly string[] {
     return impl && impl.kind === 'server' ? impl.features : [];
   },
@@ -156,7 +134,7 @@ export const backend = {
   get auth(): { google: boolean; clientId: string } | null {
     return impl && impl.kind === 'server' ? impl.auth : null;
   },
-  /** PUT/POST JSON to the server API. Only the server backend can write: GitHub-direct rejects with 501. */
+  /** PUT/POST JSON to the server API. */
   async send<T = unknown>(method: 'PUT' | 'POST' | 'DELETE', path: string, body: unknown, opts?: SendOptions): Promise<T> {
     await backend.init();
     if (!impl) throw NONE();
@@ -175,10 +153,6 @@ export const backend = {
    */
   coverUrl(st: CoverRef, w?: number): string | Promise<string> | null {
     return impl ? impl.coverUrl(st, w) : null;
-  },
-  /** GitHub-direct only: checks a token without storing it. */
-  testToken(token: string, opts?: GitHubOptions): Promise<TokenTest> {
-    return createGitHubBackend(token, opts ?? readGhSource()).testToken();
   },
   /** Checks a server URL + key without storing them: 'ok', 'auth' (wrong key) or 'unreachable'. */
   async testServer(url: string, key = ''): Promise<'ok' | 'auth' | 'unreachable'> {
@@ -205,19 +179,9 @@ export const backend = {
     store.set(SERVER_KEY, { url: url.replace(/\/+$/, ''), key });
     return backend.reinit();
   },
-  /** Stores a GitHub token (and optional owner/prefix) and switches to GitHub-direct when no server answers. */
-  async useToken(token: string, opts?: GitHubOptions): Promise<BackendKind> {
-    await setToken(token);
-    if (opts && (opts.owner || opts.prefix)) store.set(GH_SOURCE_KEY, { ...readGhSource(), ...opts });
-    return backend.reinit();
-  },
-  /** Forgets the stored server and token. */
-  async forget(what: 'server' | 'token' | 'all' = 'all'): Promise<BackendKind> {
-    if (what !== 'token') store.del(SERVER_KEY);
-    if (what !== 'server') {
-      await clearToken();
-      store.del(GH_SOURCE_KEY);
-    }
+  /** Forgets the stored server. */
+  async forget(): Promise<BackendKind> {
+    store.del(SERVER_KEY);
     return backend.reinit();
   },
 };

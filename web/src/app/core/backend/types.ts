@@ -1,25 +1,27 @@
 /** Wire types of the MythLab API (server-spec / frontend-spec 4.2). Fields marked "api 2" exist only on the Go server. */
 
-export type BackendKind = 'none' | 'server' | 'github';
+export type BackendKind = 'none' | 'server';
 
 export interface RepoInfo {
+  /** Opaque repository id used in API paths; shown through `repoLabel`. */
   repo: string;
-  branch: string;
-  pushed_at: string | null;
-  private: boolean | null;
 }
 
 export interface Source {
   id: string;
   name: string;
-  kind: 'local' | 'github';
-  detail: string;
+  /** 'local' lists stories directly; 'remote' (legacy servers: any other value) is a hierarchy of repositories. */
+  kind: 'local' | 'remote';
+  detail?: string;
   available: boolean;
   repos?: RepoInfo[];
   error?: string;
   /** api 2: the repo list came from a stale cache (rate limit / offline). */
   stale?: boolean;
 }
+
+/** True for a source that lists repositories first. Old servers sent another word for it, so anything but 'local' counts. */
+export const isRepoSource = (s: { kind: string }): boolean => s.kind !== 'local';
 
 export interface SourcesResponse {
   sources: Source[];
@@ -40,9 +42,9 @@ export interface StorySummary {
   status: string | null;
   declared_chapters: number | null;
   link: string | null;
-  /** Server: "/api/cover?source=…&key=…" or an absolute poster URL. GitHub-direct: poster URL or null. */
+  /** Server: "/api/cover?source=…&key=…" or an absolute poster URL. */
   cover: string | null;
-  /** GitHub-direct only: blob sha of the cover image inside the repo. */
+  /** Optional content id of the cover image (older servers). */
   cover_sha?: string | null;
   /** api 2 (optional): ISO date of the last update, used by sort=updated. */
   updated?: string | null;
@@ -129,28 +131,17 @@ export interface TtsOptions {
   pitch?: number;
 }
 
-export interface TokenTest {
-  ok: boolean;
-  login: string | null;
-  repos: number;
-  rateRemaining: number | null;
-  error: string | null;
-}
-
 /** Error thrown by every backend call: `status` is the HTTP status, `code` the server's additive error code. */
 export class ApiError extends Error {
   status: number;
   code?: string;
   json?: unknown;
-  /** GitHub status behind a 502 from the GitHub-direct backend. */
-  ghStatus?: number;
-  constructor(message: string, status: number, extra?: { code?: string; json?: unknown; ghStatus?: number; cause?: unknown }) {
+  constructor(message: string, status: number, extra?: { code?: string; json?: unknown; cause?: unknown }) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     if (extra?.code) this.code = extra.code;
     if (extra?.json !== undefined) this.json = extra.json;
-    if (extra?.ghStatus) this.ghStatus = extra.ghStatus;
     if (extra?.cause !== undefined) (this as { cause?: unknown }).cause = extra.cause;
   }
 }
@@ -163,13 +154,13 @@ export interface GetOptions {
 
 /** What a concrete backend implements. The facade in `./index.ts` adds selection and media helpers. */
 export interface BackendImpl {
-  readonly kind: 'server' | 'github';
+  readonly kind: 'server';
   /** API level: 2 for the Go server, 1 otherwise. */
   api: number;
   get<T = unknown>(path: string, opts?: GetOptions): Promise<T>;
   /**
    * Cover URL for a story: a string usable as `<img src>`, a Promise of an object URL when the image needs an
-   * authenticated fetch (GitHub blob, keyed server), or null when the story has no cover.
+   * authenticated fetch (keyed server), or null when the story has no cover.
    * `w` asks for a resized variant (160|240|320|480) when the server supports it.
    */
   coverUrl(st: CoverRef, w?: number): string | Promise<string> | null;

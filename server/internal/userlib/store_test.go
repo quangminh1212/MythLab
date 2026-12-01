@@ -74,7 +74,7 @@ func TestApplyAndSince(t *testing.T) {
 	s := Open("", nil)
 	fixedClock(s, 1_000_000)
 	out := s.Apply([]Entry{
-		follow("gh1|a", 100, `{"name":"A"}`),
+		follow("s1|a", 100, `{"name":"A"}`),
 		{Kind: KindBookmark, ID: "bm1", Ts: 100, Data: json.RawMessage(`{"text":"hi"}`)},
 		{Kind: "junk", ID: "z", Ts: 1}, // dropped
 	})
@@ -82,13 +82,13 @@ func TestApplyAndSince(t *testing.T) {
 		t.Fatalf("apply: %+v", out)
 	}
 	// the same id under another kind is a different entry
-	s.Apply([]Entry{{Kind: KindBookmark, ID: "gh1|a", Ts: 100, Data: json.RawMessage(`{}`)}})
+	s.Apply([]Entry{{Kind: KindBookmark, ID: "s1|a", Ts: 100, Data: json.RawMessage(`{}`)}})
 	if got := s.Since(0); len(got) != 3 {
 		t.Fatalf("kinds must not collide: %d", len(got))
 	}
 	at := out[1].At
 	// older write: no change, no new stamp
-	res := s.Apply([]Entry{follow("gh1|a", 50, `{"name":"old"}`)})
+	res := s.Apply([]Entry{follow("s1|a", 50, `{"name":"old"}`)})
 	if string(res[0].Data) != `{"name":"A"}` || res[0].Ts != 100 {
 		t.Fatalf("older write won: %+v", res[0])
 	}
@@ -96,17 +96,17 @@ func TestApplyAndSince(t *testing.T) {
 		t.Fatalf("since: %+v", got)
 	}
 	// newer write updates
-	res = s.Apply([]Entry{follow("gh1|a", 200, `{"name":"B"}`)})
+	res = s.Apply([]Entry{follow("s1|a", 200, `{"name":"B"}`)})
 	if string(res[0].Data) != `{"name":"B"}` {
 		t.Fatalf("newer write lost: %+v", res[0])
 	}
 	// tombstone then older revival
-	s.Apply([]Entry{tomb(KindFollow, "gh1|a", 300)})
-	res = s.Apply([]Entry{follow("gh1|a", 250, `{"name":"zombie"}`)})
+	s.Apply([]Entry{tomb(KindFollow, "s1|a", 300)})
+	res = s.Apply([]Entry{follow("s1|a", 250, `{"name":"zombie"}`)})
 	if !res[0].Deleted || res[0].Data != nil {
 		t.Fatalf("revived by an older write: %+v", res[0])
 	}
-	res = s.Apply([]Entry{follow("gh1|a", 400, `{"name":"back"}`)})
+	res = s.Apply([]Entry{follow("s1|a", 400, `{"name":"back"}`)})
 	if res[0].Deleted {
 		t.Fatalf("newer re-follow must win: %+v", res[0])
 	}
