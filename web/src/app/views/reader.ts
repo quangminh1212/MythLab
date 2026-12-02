@@ -406,7 +406,14 @@ function open(c: Ctx): void {
     if (playing) auto.stop();
   }
   subs.push(on('player', (s) => syncListen(s.status)));
-  if (document.getElementById('player-dock')?.childElementCount) void import('../player/index').then(({ player }) => !ac.signal.aborted && syncListen(player.getState().status));
+  if (document.getElementById('player-dock')?.childElementCount)
+    void import('../player/index').then(({ player }) => {
+      if (ac.signal.aborted) return;
+      const ps = player.getState();
+      syncListen(ps.status);
+      // the reader moved to another chapter of the story being listened to: the voice follows it
+      if ((ps.status === 'playing' || ps.status === 'loading') && ps.idx !== idx && player.matches(st.source, st.key)) player.gotoChapter(idx);
+    });
 
   function followEl(target: HTMLElement, force = false): void {
     if (!force && performance.now() - userAt < 4000) return;

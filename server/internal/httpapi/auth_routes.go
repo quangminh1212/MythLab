@@ -183,7 +183,9 @@ type window struct {
 	n     int
 }
 
-func (l *rateLimiter) allow(key string, now time.Time) bool {
+func (l *rateLimiter) allow(key string, now time.Time) bool { return l.allowN(key, now, loginsPerMin) }
+
+func (l *rateLimiter) allowN(key string, now time.Time, max int) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.m == nil {
@@ -205,5 +207,5 @@ func (l *rateLimiter) allow(key string, now time.Time) bool {
 		l.m[key] = w
 	}
 	w.n++
-	return w.n <= loginsPerMin
+	return w.n <= max
 }

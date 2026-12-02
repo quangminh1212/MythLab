@@ -340,6 +340,18 @@ export function init(): void {
   });
   matchMedia('(min-width: 1024px)').addEventListener('change', closeDrawer);
 
+  $('#nav-report')?.addEventListener('click', () => {
+    closeDrawer();
+    void import('./core/report').then((m) => m.openReport());
+  });
+  // "Báo lỗi" buttons on error screens carry the technical detail of the error
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-report]');
+    if (!b) return;
+    const detail = b.closest('.state')?.querySelector('.state-detail pre')?.textContent || '';
+    void import('./core/report').then((m) => m.openReport(detail));
+  });
+
   for (const id of ['btn-settings', 'nav-settings']) {
     document.getElementById(id)?.addEventListener('click', () => {
       closeDrawer();

@@ -160,6 +160,8 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		err = s.apiCover(w, r, q, needKey)
 	case "search":
 		err = s.apiSearch(w, r, q)
+	case "report":
+		s.apiReport(w, r)
 	default:
 		s.writeErr(w, r, http.StatusNotFound, "no_route", "không có API này")
 	}

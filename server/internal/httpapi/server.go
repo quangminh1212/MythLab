@@ -47,6 +47,8 @@ type Options struct {
 	DistrustLoopback bool
 	// Hosts are extra names accepted in the Host header.
 	Hosts []string
+	// ReportsPath is the JSON-lines file user error reports are appended to; "" = /api/report is not served.
+	ReportsPath string
 	Logf  func(format string, args ...any)
 }
 
@@ -57,6 +59,8 @@ type Server struct {
 	static *staticFiles
 	gzPool sync.Pool
 	logins rateLimiter
+	reports rateLimiter
+	reportMu sync.Mutex
 }
 
 // New builds the handler.
@@ -176,7 +180,7 @@ func (s *Server) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	case http.MethodPut, http.MethodPost:
 		ok := r.URL.Path == progressPath || r.URL.Path == libraryPath // the routes that write
 		if r.Method == http.MethodPost {
-			ok = r.URL.Path == authGooglePath || r.URL.Path == authLogoutPath
+			ok = r.URL.Path == authGooglePath || r.URL.Path == authLogoutPath || r.URL.Path == reportPath
 		}
 		if !ok {
 			h.Set("Allow", "GET, HEAD, OPTIONS")

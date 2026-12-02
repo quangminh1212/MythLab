@@ -116,6 +116,7 @@ function unmount(): void {
     c.mod?.unmount?.();
   } catch (e) {
     console.error(e);
+    void import('./report').then((m) => m.noteError(e));
   }
 }
 

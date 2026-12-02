@@ -183,7 +183,7 @@ func (s *Server) preflight(w http.ResponseWriter, r *http.Request, isAPI bool) {
 	switch r.URL.Path {
 	case progressPath, libraryPath:
 		methods = "GET, HEAD, PUT, OPTIONS"
-	case authGooglePath, authLogoutPath:
+	case authGooglePath, authLogoutPath, reportPath:
 		methods = "POST, OPTIONS"
 	case authAccountPath:
 		methods = "DELETE, OPTIONS"

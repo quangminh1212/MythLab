@@ -448,9 +448,10 @@ export function stateView(o: StateOptions): SafeHtml {
     <div class="state-ic">${icon(o.icon || (kind === 'error' ? 'alert' : 'inbox'))}</div>
     ${o.h1 ? html`<h1 class="state-title">${o.title}</h1>` : html`<h2 class="state-title">${o.title}</h2>`}
     ${o.message ? html`<p class="state-msg">${o.message}</p>` : ''}
-    ${o.retry || o.home || o.actions
+    ${o.retry || o.home || o.actions || kind === 'error'
       ? html`<div class="state-actions">
           ${o.retry ? html`<button type="button" class="btn btn-primary" data-retry>${icon('refresh')}<span>Thử lại</span></button>` : ''}
+          ${kind === 'error' ? html`<button type="button" class="btn" data-report>${icon('alert')}<span>Báo lỗi</span></button>` : ''}
           ${o.actions || ''} ${o.home ? html`<a class="btn" href="#/">${icon('home')}<span>Về trang chủ</span></a>` : ''}
         </div>`
       : ''}

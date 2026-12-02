@@ -16,6 +16,7 @@ import { librarySync } from './core/library-sync';
 import { init as initBackNav } from './core/backnav';
 import { router } from './core/router';
 import { settings } from './core/settings';
+import { initErrorCapture } from './core/report';
 import { bindToasts, showError, skeleton, toast } from './core/ui';
 import { shell } from './shell';
 import { appUpdate } from './core/app-update';
@@ -79,6 +80,7 @@ function watchUpdates(): void {
 async function boot(): Promise<void> {
   settings.init();
   bindToasts();
+  initErrorCapture();
   progress.init();
   void progressSync.init(); // waits for the backend; syncs only with a server that offers "progress"
   void librarySync.init(); // account only: follows and bookmarks, when the server lists "library"

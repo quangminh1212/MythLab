@@ -163,7 +163,7 @@ func New(o Options) (*App, error) {
 	}
 	a.handler = httpapi.New(httpapi.Options{Library: a.lib, Search: a.search, Covers: a.covers, TTS: a.tts, Static: static, Progress: a.progress, Auth: authSvc, Users: a.users,
 		AccessKey: func() string { return a.accessKey(a.Exposed()) }, DistrustLoopback: !a.cfg.TrustLoopback,
-		Hosts: append(append([]string{}, a.cfg.Hosts...), o.Hosts...), Logf: a.log.Printf})
+		Hosts: append(append([]string{}, a.cfg.Hosts...), o.Hosts...), Logf: a.log.Printf, ReportsPath: filepath.Join(progDir, "reports.jsonl")})
 	a.search.RefreshAsync() // local stories and cached GitHub data; no network
 	a.startCatalog()
 	return a, nil
