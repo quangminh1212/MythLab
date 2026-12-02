@@ -488,7 +488,11 @@ func (s *Server) apiSearch(w http.ResponseWriter, r *http.Request, q map[string]
 	}
 	res := library.SearchResult{Q: query, Items: []library.StoryItem{}}
 	if s.o.Search != nil {
-		res = s.o.Search.Search(r.Context(), query, source, offset, limit)
+		genre := q["genre"]
+		if len(genre) > 80 {
+			genre = strings.ToValidUTF8(genre[:80], "")
+		}
+		res = s.o.Search.SearchFiltered(r.Context(), query, source, library.SearchFilter{Genre: genre, Status: q["status"], Facets: q["facets"] == "1", Browse: q["browse"] == "1"}, offset, limit)
 	}
 	res.Items = scrubPosters(res.Items)
 	s.writeJSON(w, r, http.StatusOK, res, "")

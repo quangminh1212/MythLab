@@ -496,3 +496,52 @@ a.ch:focus-visible {
   font-size: 11px;
   vertical-align: middle;
 }
+
+/* explore */
+.explore-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.explore-bar .input {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.seg-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--text);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.explore-genres {
+  margin-bottom: 20px;
+}
+
+.chip-more {
+  border-style: dashed;
+}

@@ -36,6 +36,7 @@ export const href = {
   story: (source: string, key: string): string => `#/s/${enc(source)}/${enc(key)}`,
   read: (source: string, key: string, idx: number, q?: Q): string => `#/r/${enc(source)}/${enc(key)}/${Math.max(0, Math.trunc(idx) || 0)}${queryString(q)}`,
   search: (q?: string): string => `#/search${queryString({ q })}`,
+  explore: (q?: Q): string => `#/explore${queryString(q)}`,
   history: (): string => '#/history',
   bookmarks: (): string => '#/bookmarks',
   follows: (): string => '#/follows',
@@ -71,6 +72,7 @@ export function parseHash(hashIn: string): Route {
     return { view: 'read', source: dec(seg[1]), key, idx: Number.isSafeInteger(idx) ? idx : 0, ...base };
   }
   if (head === 'search') return { view: 'search', ...base };
+  if (head === 'explore') return { view: 'explore', ...base };
   if (head === 'history') return { view: 'history', ...base };
   if (head === 'bookmarks') return { view: 'bookmarks', ...base };
   if (head === 'follows') return { view: 'follows', ...base };

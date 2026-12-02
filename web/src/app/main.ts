@@ -36,13 +36,14 @@ const views: Record<ViewName, Loader> = {
   story: () => import('./views/story'),
   read: () => import('./views/reader'),
   search: () => import('./views/search'),
+  explore: () => import('./views/explore'),
   history: () => import('./views/history'),
   bookmarks: () => import('./views/bookmarks'),
   follows: () => import('./views/follows'),
 };
 const onboarding: Loader = () => import('./views/onboarding');
 /** Views that need a story source; history and bookmarks work from what is stored on the device. */
-const NEEDS_SOURCE: ReadonlySet<ViewName> = new Set<ViewName>(['home', 'lib', 'story', 'read', 'search']);
+const NEEDS_SOURCE: ReadonlySet<ViewName> = new Set<ViewName>(['home', 'lib', 'story', 'read', 'search', 'explore']);
 
 function loadingView(el: HTMLElement, route: Route): void {
   const inner =

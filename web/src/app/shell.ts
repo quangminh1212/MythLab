@@ -6,7 +6,7 @@ import type { Route, SettingsTab, Source } from './core/contracts';
 import { data, isAbort } from './core/data';
 import { debounce, on } from './core/events';
 import { fmtNum, matchTokens, normKey, repoLabel, tokens } from './core/format';
-import { sortRepos } from './core/repos';
+import { groupRepos, sortRepos } from './core/repos';
 import { $, $$, html, render, type SafeHtml } from './core/html';
 import { icon } from './core/icons';
 import { currentRoute, href, navigate } from './core/router';
@@ -69,17 +69,31 @@ let sourcesCtl: AbortController | null = null;
 let navSources: Source[] = [];
 const REPO_CAP = 80;
 
+function repoLink(s: Source, r: { repo: string }, route: Route): SafeHtml {
+  const cur = route.view === 'lib' && route.source === s.id && route.repo === r.repo;
+  return html`<li><a class="nav-sub" href="${href.lib(s.id, r.repo)}" ${cur ? html`aria-current="page"` : ''}><span class="nav-text">${repoLabel(r.repo)}</span></a></li>`;
+}
+
+/** Repositories of a source: grouped by genre (collapsible) when not filtering, a flat ranked list when filtering. */
 function repoItems(s: Source, filter: string): SafeHtml {
   const toks = tokens(filter);
   const route = currentRoute();
-  const all = sortRepos(s.repos || [], filter);
-  const list = toks.length ? all.filter((r) => matchTokens(normKey(repoLabel(r.repo) + ' ' + r.repo), toks)) : all;
+  const repos = s.repos || [];
+  if (!toks.length) {
+    return html`${groupRepos(repos).map((g) => {
+      const open = route.view === 'lib' && route.source === s.id && g.repos.some((r) => r.repo === route.repo);
+      return html`<li class="nav-genre-item">
+        <details class="nav-genre" ${open ? html`open` : ''}>
+          <summary class="nav-genre-sum">${icon('right', 'nav-caret')}<span class="nav-text">${g.title}</span><span class="nav-count">${fmtNum(g.repos.length)}</span></summary>
+          <ul class="nav-list nav-sublist">${g.repos.map((r) => repoLink(s, r, route))}</ul>
+        </details>
+      </li>`;
+    })}`;
+  }
+  const list = sortRepos(repos, filter).filter((r) => matchTokens(normKey(repoLabel(r.repo) + ' ' + r.repo), toks));
   if (!list.length) return html`<li class="nav-empty">Không có kho nào khớp.</li>`;
   const shown = list.slice(0, REPO_CAP);
-  return html`${shown.map((r) => {
-    const cur = route.view === 'lib' && route.source === s.id && route.repo === r.repo;
-    return html`<li><a class="nav-sub" href="${href.lib(s.id, r.repo)}" ${cur ? html`aria-current="page"` : ''}><span class="nav-text">${repoLabel(r.repo)}</span></a></li>`;
-  })}${list.length > shown.length ? html`<li class="nav-empty">Còn ${fmtNum(list.length - shown.length)} kho khác, hãy gõ để lọc.</li>` : ''}`;
+  return html`${shown.map((r) => repoLink(s, r, route))}${list.length > shown.length ? html`<li class="nav-empty">Còn ${fmtNum(list.length - shown.length)} kho khác, hãy gõ để lọc.</li>` : ''}`;
 }
 
 function renderSources(): void {
@@ -98,7 +112,7 @@ function renderSources(): void {
         const repos = s.repos?.length || 0;
         const row = s.available
           ? html`<a class="nav-link nav-source" href="${href.lib(s.id)}" title="${s.name}" ${cur ? html`aria-current="page"` : ''}>
-              <span class="dot dot-on" aria-hidden="true"></span><span class="nav-text">${s.name}</span>
+              <span class="nav-src-ic" aria-hidden="true">${icon(/chưa/i.test(s.name) ? 'history' : /hoàn/i.test(s.name) ? 'check' : 'book')}</span><span class="nav-text">${s.name}</span>
             </a>`
           : html`<span class="nav-link nav-source is-off" title="${s.name}">
               <span class="dot" aria-hidden="true"></span><span class="nav-text">${s.name}</span><span class="badge">tạm ngắt</span>
@@ -106,7 +120,7 @@ function renderSources(): void {
         const sub =
           s.available && repos
             ? html`<details class="nav-repos" data-source="${s.id}">
-                <summary class="nav-repos-sum">${icon('right', 'nav-caret')}<span>${fmtNum(repos)} kho truyện</span></summary>
+                <summary class="nav-repos-sum">${icon('right', 'nav-caret')}<span class="nav-text">Theo thể loại</span><span class="nav-count">${fmtNum(repos)}</span></summary>
                 <div class="nav-repos-body"></div>
               </details>`
             : '';

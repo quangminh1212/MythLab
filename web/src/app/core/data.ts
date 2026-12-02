@@ -377,4 +377,52 @@ export async function indexAll(o: { signal?: AbortSignal; onProgress?(done: numb
   if (o.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 }
 
-export const data = { preload, sources, stories, story, chapter, queryStories, filterStories, search, indexAll, invalidate, isAbort, tagCounts };
+export interface ExploreOptions {
+  genre?: string;
+  /** 'done' = hoàn thành, 'ongoing' = chưa hoàn thành, '' = both. */
+  status?: string;
+  q?: string;
+  limit?: number;
+  offset?: number;
+  signal?: AbortSignal;
+}
+
+/** Browse the library by genre/completion (with an optional text query). Facets = the library's common genres. */
+export async function explore(o: ExploreOptions = {}): Promise<SearchResult> {
+  const limit = o.limit ?? 24;
+  const offset = Math.max(0, o.offset ?? 0);
+  await backend.init();
+  if (!local && backend.api >= 2) {
+    const p = new URLSearchParams({ q: (o.q || '').trim(), limit: String(limit), offset: String(offset), facets: '1', browse: '1' });
+    if (o.genre) p.set('genre', o.genre);
+    if (o.status) p.set('status', o.status);
+    const path = '/search?' + p.toString();
+    const j = await withSignal(
+      cached('search:' + path, 60_000, () => backend.get<SearchResponse>(path, { timeout: 30_000 })),
+      o.signal,
+    );
+    const ix = j.indexed;
+    return { ...j, items: j.items || [], total: j.total ?? (j.items || []).length, partial: !!ix && ix.repos < ix.reposTotal };
+  }
+  // single-device library: filter what is in memory
+  const all = local ? local.items : (await knownStories(o.signal)).items;
+  const gk = normKey(o.genre || '');
+  const counts = new Map<string, { name: string; count: number }>();
+  for (const s of all) {
+    for (const t of new Set([...(s.genres || []), ...(s.tags || [])])) {
+      const k = normKey(t);
+      const c = counts.get(k);
+      if (c) c.count++;
+      else counts.set(k, { name: t, count: 1 });
+    }
+  }
+  const facets = [...counts.values()].filter((c) => c.count >= 3).sort((a, b) => b.count - a.count).slice(0, 120);
+  const toks = tokens(o.q || '');
+  const hits = all.filter((s) => {
+    if (gk && ![...(s.genres || []), ...(s.tags || [])].some((t) => normKey(t) === gk)) return false;
+    return !toks.length || matchTokens(storyHay(s), toks);
+  });
+  return { q: o.q || '', total: hits.length, items: hits.slice(offset, offset + limit), facets, partial: false };
+}
+
+export const data = { explore, preload, sources, stories, story, chapter, queryStories, filterStories, search, indexAll, invalidate, isAbort, tagCounts };

@@ -503,6 +503,15 @@ func TestSearchIndex(t *testing.T) {
 	lib := NewLibrary(NewLocalProvider("local0", "x", root))
 	x := NewSearchIndex(lib)
 	ctx := context.Background()
+	if f := x.SearchFiltered(ctx, "", "", SearchFilter{Genre: "co TICH"}, 0, 20); f.Total != 1 || f.Items[0].Key != "Truyện Tag" {
+		t.Fatalf("genre filter without query: %+v", f)
+	}
+	if f := x.SearchFiltered(ctx, "", "", SearchFilter{Status: "ongoing"}, 0, 20); f.Total != 6 {
+		t.Fatalf("status filter: %d", f.Total)
+	}
+	if f := x.SearchFiltered(ctx, "", "", SearchFilter{Status: "done"}, 0, 20); f.Total != 0 {
+		t.Fatalf("status filter done: %d", f.Total)
+	}
 	r := x.Search(ctx, "co tich", "", 0, 20)
 	var got []string
 	for _, it := range r.Items {

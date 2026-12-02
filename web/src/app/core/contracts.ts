@@ -15,7 +15,7 @@ export type { BackendKind, Chapter, ChapterRef, CoverRef, RepoInfo, Source, Sour
 
 // ---------------------------------------------------------------- routing
 
-export type ViewName = 'home' | 'lib' | 'story' | 'read' | 'search' | 'history' | 'bookmarks' | 'follows';
+export type ViewName = 'home' | 'lib' | 'story' | 'read' | 'search' | 'history' | 'bookmarks' | 'follows' | 'explore';
 
 /**
  * A parsed location hash. Path segments are percent-decoded.
@@ -24,6 +24,7 @@ export type ViewName = 'home' | 'lib' | 'story' | 'read' | 'search' | 'history' 
  *   #/s/<source>/<key>         story
  *   #/r/<source>/<key>/<idx>   read     (idx is 0-based)
  *   #/search?q=…               search
+ *   #/explore?genre=…&status=… explore (find stories, filter by genre)
  *   #/history, #/bookmarks
  * Everything after "?" inside the hash is view state (`query`), e.g. #/lib/gh0/Done_X?sort=chapters&tag=Hài.
  */

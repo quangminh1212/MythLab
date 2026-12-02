@@ -574,3 +574,69 @@ button.nav-link:hover {
     letter-spacing: 0.22em;
   }
 }
+
+/* source list: icon + count pill, genre groups that fold open */
+.nav-src-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--hl);
+  color: var(--accent-text);
+}
+
+.nav-src-ic .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.nav-count {
+  flex: none;
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+.nav-genre-sum {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav-genre-sum::-webkit-details-marker {
+  display: none;
+}
+
+.nav-genre-sum:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.nav-genre[open] > .nav-genre-sum .nav-caret {
+  transform: rotate(90deg);
+}
+
+.nav-genre .nav-sublist {
+  margin: 2px 0 6px 14px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border);
+}
+
+.nav-genre .nav-sub {
+  min-height: 34px;
+}

@@ -24,6 +24,21 @@ type SearchResult struct {
 	Total   int         `json:"total"`
 	Items   []StoryItem `json:"items"`
 	Indexed IndexStats  `json:"indexed"`
+	Facets  []Facet     `json:"facets,omitempty"`
+}
+
+// Facet is one genre/tag with the number of stories carrying it.
+type Facet struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+}
+
+// SearchFilter narrows a search to a genre and/or completion state.
+type SearchFilter struct {
+	Genre  string // a genre/tag name, matched without diacritics
+	Status string // "done" (hoàn thành) or "ongoing" (chưa hoàn thành); anything else = both
+	Browse bool   // no query needed: list everything (newest-first order is by title)
+	Facets bool   // also return the most common genres of the whole library
 }
 
 type normField struct{ key, compact string }
@@ -39,6 +54,8 @@ func (f normField) has(tok string) bool {
 
 type searchEntry struct {
 	item                      StoryItem
+	genres                    map[string]struct{}
+	done                      bool
 	title, author, tags, repo normField
 	sortKey                   []byte
 }
@@ -51,6 +68,7 @@ type SearchIndex struct {
 	mu       sync.RWMutex
 	entries  []searchEntry
 	stats    IndexStats
+	facets   []Facet
 	builtAt  time.Time
 	building bool
 	done     chan struct{} // closed when the build in progress ends
@@ -63,6 +81,7 @@ func NewSearchIndex(lib *Library) *SearchIndex { return &SearchIndex{lib: lib} }
 func (x *SearchIndex) Refresh() {
 	var entries []searchEntry
 	var stats IndexStats
+	gname, counts := map[string]string{}, map[string]int{}
 	for _, p := range x.lib.Providers() {
 		groups, total := p.IndexEntries()
 		stats.ReposTotal += total
@@ -86,7 +105,17 @@ func (x *SearchIndex) Refresh() {
 				if it.Author != nil {
 					author = *it.Author
 				}
-				entries = append(entries, searchEntry{item: it,
+				gs := map[string]struct{}{}
+				for _, t := range append(append([]string(nil), it.Genres...), it.Tags...) {
+					if k := NormKey(t); k != "" {
+						gs[k] = struct{}{}
+						if _, ok := gname[k]; !ok {
+							gname[k] = strings.TrimSpace(t)
+						}
+						counts[k]++
+					}
+				}
+				entries = append(entries, searchEntry{item: it, genres: gs, done: strings.HasPrefix(strings.ToLower(repo), "done_"),
 					title:  newNormField(it.Name + " " + it.Folder),
 					author: newNormField(author),
 					tags:   newNormField(strings.Join(it.Tags, " ") + " " + strings.Join(it.Genres, " ")),
@@ -95,8 +124,23 @@ func (x *SearchIndex) Refresh() {
 		}
 	}
 	stats.Stories = len(entries)
+	var facets []Facet
+	for k, n := range counts {
+		if n >= 3 {
+			facets = append(facets, Facet{gname[k], n})
+		}
+	}
+	sort.Slice(facets, func(i, j int) bool {
+		if facets[i].Count != facets[j].Count {
+			return facets[i].Count > facets[j].Count
+		}
+		return facets[i].Name < facets[j].Name
+	})
+	if len(facets) > 120 {
+		facets = facets[:120]
+	}
 	x.mu.Lock()
-	x.entries, x.stats, x.builtAt = entries, stats, time.Now()
+	x.entries, x.stats, x.facets, x.builtAt = entries, stats, facets, time.Now()
 	x.mu.Unlock()
 }
 
@@ -166,6 +210,11 @@ func (e *searchEntry) rank(q normField, toks []string) int {
 
 // Search finds stories whose title/author/tags/repo contain every query token.
 func (x *SearchIndex) Search(ctx context.Context, q, source string, offset, limit int) SearchResult {
+	return x.SearchFiltered(ctx, q, source, SearchFilter{}, offset, limit)
+}
+
+// SearchFiltered is Search narrowed by genre/completion. With a filter the query may be empty (browse mode).
+func (x *SearchIndex) SearchFiltered(ctx context.Context, q, source string, f SearchFilter, offset, limit int) SearchResult {
 	x.mu.RLock()
 	built := !x.builtAt.IsZero()
 	old := time.Since(x.builtAt) > searchMaxAge
@@ -179,13 +228,18 @@ func (x *SearchIndex) Search(ctx context.Context, q, source string, offset, limi
 		x.RefreshAsync()
 	}
 	x.mu.RLock()
-	entries, stats := x.entries, x.stats
+	entries, stats, facets := x.entries, x.stats, x.facets
 	x.mu.RUnlock()
 
 	res := SearchResult{Q: q, Items: []StoryItem{}, Indexed: stats}
 	nq := newNormField(q)
 	toks := strings.Fields(nq.key)
-	if len(toks) == 0 {
+	gk := NormKey(f.Genre)
+	filtered := f.Browse || gk != "" || f.Status == "done" || f.Status == "ongoing"
+	if f.Facets {
+		res.Facets = facets
+	}
+	if len(toks) == 0 && !filtered {
 		return res
 	}
 	type hit struct {
@@ -198,7 +252,17 @@ func (x *SearchIndex) Search(ctx context.Context, q, source string, offset, limi
 		if source != "" && e.item.Source != source {
 			continue
 		}
-		if r := e.rank(nq, toks); r >= 0 {
+		if gk != "" {
+			if _, ok := e.genres[gk]; !ok {
+				continue
+			}
+		}
+		if (f.Status == "done" && !e.done) || (f.Status == "ongoing" && e.done) {
+			continue
+		}
+		if len(toks) == 0 {
+			hits = append(hits, hit{0, e})
+		} else if r := e.rank(nq, toks); r >= 0 {
 			hits = append(hits, hit{r, e})
 		}
 	}

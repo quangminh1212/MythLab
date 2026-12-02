@@ -91,6 +91,8 @@ export interface SearchResponse {
   total: number;
   items: StorySummary[];
   indexed?: { stories: number; repos: number; reposTotal: number };
+  /** Most common genres of the whole library (only when asked for with `facets=1`). */
+  facets?: { name: string; count: number }[];
 }
 
 export interface Voice {
